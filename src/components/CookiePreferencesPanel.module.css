@@ -1,0 +1,76 @@
+.panel {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.group {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  background-color: var(--color-cream-dark);
+  border: 1px solid var(--border-on-cream);
+  border-radius: var(--radius-sm);
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.title {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.description {
+  font-size: 0.9375rem;
+  max-width: 56ch;
+}
+
+.badge {
+  flex-shrink: 0;
+  padding: 0.25rem 0.65rem;
+  background-color: var(--color-charcoal);
+  color: var(--color-cream);
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.toggleLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+  padding-top: 0.1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.checkbox {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--color-pink-deep);
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.status {
+  padding: 1rem 1.25rem;
+  background-color: var(--color-charcoal);
+  color: var(--color-cream);
+  border-left: 3px solid var(--color-pink);
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+}
+

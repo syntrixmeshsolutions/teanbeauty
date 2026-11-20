@@ -1,0 +1,53 @@
+.banner {
+  position: fixed;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 1rem;
+  z-index: 60;
+  max-width: 34rem;
+  padding: 1.15rem 1.25rem;
+  background-color: var(--color-charcoal-deep);
+  color: var(--color-cream);
+  border: 1px solid var(--border-on-charcoal-strong);
+  border-left: 3px solid var(--color-pink);
+  border-radius: var(--radius-sm);
+}
+
+.title {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.copy {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  opacity: 0.9;
+}
+
+.actions {
+  margin-top: 0.95rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+}
+
+.btnCompact {
+  min-height: 2.35rem;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.875rem;
+}
+
+.settingsLink {
+  margin-left: auto;
+  font-size: 0.875rem;
+  color: var(--color-pink);
+  text-decoration: underline;
+}
+
+.settingsLink:hover {
+  color: var(--color-cream);
+}
+

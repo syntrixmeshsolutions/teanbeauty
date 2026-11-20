@@ -1,0 +1,140 @@
+.hero {
+  background-color: var(--color-charcoal);
+  color: var(--color-cream);
+  padding-block: clamp(3rem, 6vw, 4.75rem);
+  border-bottom: 1px solid var(--border-on-charcoal);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-cream);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 1.5rem;
+  height: 1px;
+  background-color: var(--color-pink);
+}
+
+.title {
+  font-size: clamp(2.15rem, 4.6vw, 3.35rem);
+  max-width: 18ch;
+}
+
+.updated {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  opacity: 0.82;
+}
+
+.bodySection {
+  background-color: var(--color-cream);
+  color: var(--color-charcoal);
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
+
+.layout {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.notice {
+  padding: 1.25rem 1.35rem;
+  background-color: var(--color-cream-dark);
+  border-left: 3px solid var(--color-pink-deep);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: 0.45rem;
+}
+
+.noticeTitle {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-pink-ink);
+}
+
+.content {
+  display: grid;
+  gap: 2rem;
+  max-width: 44rem;
+}
+
+.content h2 {
+  font-size: clamp(1.45rem, 2.5vw, 1.85rem);
+  margin-bottom: 0.65rem;
+}
+
+.content p + p {
+  margin-top: 0.75rem;
+}
+
+.content ul {
+  margin-top: 0.65rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.content a {
+  color: var(--color-pink-ink);
+  font-weight: 600;
+}
+
+.sidebar {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+
+.sideBox {
+  padding: 1.35rem;
+  background-color: var(--color-cream-dark);
+  border: 1px solid var(--border-on-cream);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: 0.6rem;
+}
+
+.sideHeading {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-pink-ink);
+}
+
+.sideLinks {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.sideLinks a {
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  width: fit-content;
+}
+
+.sideLinks a:hover {
+  color: var(--color-pink-ink);
+  border-bottom-color: var(--color-pink-ink);
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 0.9fr);
+    gap: 4rem;
+  }
+}

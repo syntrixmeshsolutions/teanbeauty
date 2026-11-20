@@ -1,0 +1,146 @@
+.root {
+  display: grid;
+  gap: 3rem;
+}
+
+.category {
+  display: grid;
+  gap: 1.25rem;
+  scroll-margin-top: 6.5rem;
+}
+
+.categoryHead {
+  display: grid;
+  gap: 0.5rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border-on-cream-strong);
+}
+
+.eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-pink-ink);
+}
+
+.categoryTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.categoryTitle {
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
+}
+
+.optionNote {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-pink-ink);
+}
+
+.categoryIntro {
+  max-width: 54ch;
+  font-size: 0.96rem;
+  opacity: 0.88;
+}
+
+.items {
+  display: grid;
+}
+
+.item {
+  display: grid;
+  gap: 0.65rem;
+  padding-block: 1.05rem;
+  border-bottom: 1px solid var(--border-on-cream);
+}
+
+.itemMain {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.itemName {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.itemDescription {
+  font-size: 0.9375rem;
+  max-width: 52ch;
+  opacity: 0.86;
+}
+
+.optionTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.15rem;
+}
+
+.optionTag {
+  padding: 0.18rem 0.55rem;
+  border: 1px solid var(--border-on-cream-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  background-color: var(--color-cream-light);
+}
+
+.itemMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+
+.metaFacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.65rem 1.25rem;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.duration {
+  opacity: 0.86;
+}
+
+.price {
+  font-weight: 600;
+}
+
+.bookLink {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-pink-ink);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
+  transition: color var(--duration-fast) var(--ease-subtle);
+}
+
+.bookLink:hover {
+  color: var(--color-charcoal);
+}
+
+@media (min-width: 768px) {
+  .item {
+    grid-template-columns: minmax(0, 1.35fr) auto;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .itemMeta {
+    justify-content: flex-end;
+    gap: 1.5rem;
+  }
+}
+

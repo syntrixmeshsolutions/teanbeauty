@@ -1,0 +1,62 @@
+.wrap {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.timezoneBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.tzLabelOnCream {
+  color: var(--color-pink-ink);
+}
+
+.tzLabelOnCharcoal {
+  color: var(--color-pink);
+}
+
+.placeholderNote {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.list {
+  display: grid;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.55rem;
+  font-size: 0.95rem;
+}
+
+.rowOnCream {
+  border-bottom: 1px solid var(--border-on-cream);
+}
+
+.rowOnCharcoal {
+  border-bottom: 1px solid var(--border-on-charcoal);
+}
+
+.day {
+  font-weight: 600;
+}
+
+.hours {
+  font-variant-numeric: tabular-nums;
+}
+
+.closed {
+  opacity: 0.7;
+}
+

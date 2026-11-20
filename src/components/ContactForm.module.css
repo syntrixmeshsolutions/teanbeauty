@@ -1,0 +1,95 @@
+.form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.rowTwo {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.requiredMark {
+  color: var(--color-pink-ink);
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  padding: 0.72rem 0.85rem;
+  background-color: var(--color-cream-light);
+  color: var(--color-charcoal);
+  border: 1px solid var(--border-on-cream-strong);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--duration-fast) var(--ease-subtle);
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--color-pink-deep);
+}
+
+.input[aria-invalid="true"],
+.textarea[aria-invalid="true"] {
+  border-color: var(--color-pink-deep);
+}
+
+.textarea {
+  min-height: 8.5rem;
+  resize: vertical;
+}
+
+.errorText {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-pink-ink);
+}
+
+.helperText {
+  font-size: 0.875rem;
+  opacity: 0.82;
+}
+
+.successBox {
+  padding: 1.5rem;
+  background-color: var(--color-charcoal);
+  color: var(--color-cream);
+  border-left: 3px solid var(--color-pink);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: 0.75rem;
+}
+
+.successHeading {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.successLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  font-weight: 600;
+}
+
+.successLinks a {
+  color: var(--color-pink);
+}
+
+@media (min-width: 640px) {
+  .rowTwo {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+

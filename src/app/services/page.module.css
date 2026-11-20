@@ -1,0 +1,121 @@
+.hero {
+  background-color: var(--color-charcoal);
+  color: var(--color-cream);
+  padding-block: clamp(3rem, 6vw, 5rem);
+  border-bottom: 1px solid var(--border-on-charcoal);
+}
+
+.heroGrid {
+  display: grid;
+  gap: 2rem;
+  align-items: end;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-cream);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 1.5rem;
+  height: 1px;
+  background-color: var(--color-pink);
+}
+
+.title {
+  font-size: clamp(2.25rem, 5vw, 3.65rem);
+  max-width: 16ch;
+}
+
+.lead {
+  max-width: 44ch;
+  opacity: 0.9;
+}
+
+.categoryNav {
+  background-color: var(--color-cream-dark);
+  border-bottom: 1px solid var(--border-on-cream);
+  padding-block: 1rem;
+}
+
+.jumpList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1.25rem;
+}
+
+.jumpLink {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-charcoal);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  padding-block: 0.2rem;
+  transition: color var(--duration-fast) var(--ease-subtle),
+    border-color var(--duration-fast) var(--ease-subtle);
+}
+
+.jumpLink:hover {
+  color: var(--color-pink-ink);
+  border-bottom-color: var(--color-pink-ink);
+}
+
+.menuSection {
+  background-color: var(--color-cream);
+  color: var(--color-charcoal);
+  padding-block: clamp(3rem, 6vw, 5.25rem);
+}
+
+.menuLayout {
+  display: grid;
+  gap: 2.75rem;
+  align-items: start;
+}
+
+.sidebar {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.noteCard {
+  padding: 1.35rem;
+  background-color: var(--color-cream-dark);
+  border-left: 3px solid var(--color-pink-deep);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: 0.65rem;
+}
+
+.noteTitle {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    gap: 3rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .menuLayout {
+    grid-template-columns: minmax(17rem, 0.75fr) minmax(0, 1.6fr);
+    gap: 4rem;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 7rem;
+  }
+}
+

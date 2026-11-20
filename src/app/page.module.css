@@ -1,0 +1,416 @@
+/* Hero — Charcoal band with asymmetric offset portrait placeholder */
+.hero {
+  background-color: var(--color-charcoal);
+  color: var(--color-cream);
+  padding-block: clamp(3rem, 6vw, 5.5rem) clamp(3.5rem, 7vw, 6rem);
+  border-bottom: 1px solid var(--border-on-charcoal);
+}
+
+.heroGrid {
+  display: grid;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.heroCopy {
+  display: grid;
+  gap: 1.35rem;
+  max-width: 36rem;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--color-cream);
+}
+
+.eyebrowRule {
+  width: 1.75rem;
+  height: 1px;
+  background-color: var(--color-pink);
+}
+
+.heroTitle {
+  font-size: clamp(2.45rem, 5.6vw, 4.35rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.heroTitleEm {
+  font-style: italic;
+  color: var(--color-pink);
+}
+
+.heroLead {
+  max-width: 44ch;
+  font-size: clamp(1.02rem, 1.4vw, 1.125rem);
+  line-height: 1.7;
+  opacity: 0.92;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  padding-top: 0.35rem;
+}
+
+.heroTextLink {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-cream);
+  text-decoration: none;
+  border-bottom: 1px solid var(--color-pink);
+  padding-bottom: 0.15rem;
+  transition: color var(--duration-fast) var(--ease-subtle);
+}
+
+.heroTextLink:hover {
+  color: var(--color-pink);
+}
+
+.heroMeta {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-on-charcoal);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 2rem;
+  font-size: 0.875rem;
+  opacity: 0.86;
+}
+
+.heroMedia {
+  display: grid;
+  gap: 1rem;
+}
+
+.heroSideNote {
+  padding: 1rem 1.15rem;
+  background-color: var(--color-charcoal-deep);
+  border-left: 2px solid var(--color-pink);
+  font-size: 0.9rem;
+  max-width: 24rem;
+}
+
+/* About strip — Cream surface, 5 / 7 asymmetric offset */
+.aboutSection {
+  background-color: var(--color-cream);
+  color: var(--color-charcoal);
+  padding-block: clamp(3.5rem, 7vw, 6.25rem);
+}
+
+.aboutGrid {
+  display: grid;
+  gap: 2.5rem;
+  align-items: end;
+}
+
+.aboutMediaCol {
+  display: grid;
+  gap: 1rem;
+}
+
+.aboutCopyCol {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 38rem;
+}
+
+.sectionEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-pink-ink);
+}
+
+.sectionEyebrow::before {
+  content: "";
+  width: 1.5rem;
+  height: 1px;
+  background-color: var(--color-pink-deep);
+}
+
+.sectionHeading {
+  font-size: clamp(1.9rem, 3.8vw, 2.95rem);
+}
+
+.aboutParagraph {
+  font-size: 1.02rem;
+}
+
+.inlineLink {
+  width: fit-content;
+  font-weight: 600;
+  color: var(--color-pink-ink);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 0.12rem;
+}
+
+.inlineLink:hover {
+  color: var(--color-charcoal);
+}
+
+/* Services overview — Cream dark band, editorial 4 / 8 split */
+.servicesSection {
+  background-color: var(--color-cream-dark);
+  color: var(--color-charcoal);
+  padding-block: clamp(3.5rem, 7vw, 6.25rem);
+  border-top: 1px solid var(--border-on-cream);
+  border-bottom: 1px solid var(--border-on-cream);
+}
+
+.servicesGrid {
+  display: grid;
+  gap: 2.75rem;
+  align-items: start;
+}
+
+.servicesIntro {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.servicesNoteBox {
+  margin-top: 0.35rem;
+  padding: 1rem 1.15rem;
+  background-color: var(--color-cream);
+  border-left: 2px solid var(--color-pink-deep);
+  font-size: 0.92rem;
+}
+
+.servicesFooterActions {
+  margin-top: 2.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+/* How booking works — Charcoal surface, staggered editorial steps */
+.bookingSection {
+  background-color: var(--color-charcoal);
+  color: var(--color-cream);
+  padding-block: clamp(3.5rem, 7vw, 5.75rem);
+}
+
+.bookingGrid {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.bookingIntro {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.darkEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-cream);
+}
+
+.darkEyebrow::before {
+  content: "";
+  width: 1.5rem;
+  height: 1px;
+  background-color: var(--color-pink);
+}
+
+.bookingSteps {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.stepItem {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.35rem 1.4rem;
+  background-color: var(--color-charcoal-light);
+  border: 1px solid var(--border-on-charcoal);
+  border-radius: var(--radius-sm);
+}
+
+.stepNumber {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  line-height: 1;
+  color: var(--color-pink);
+}
+
+.stepTitle {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.stepBody {
+  font-size: 0.9375rem;
+  opacity: 0.9;
+}
+
+/* Location & hours — Cream surface */
+.visitSection {
+  background-color: var(--color-cream);
+  color: var(--color-charcoal);
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+}
+
+.visitGrid {
+  display: grid;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.visitLeft {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.addressBlock {
+  font-style: normal;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 1.02rem;
+}
+
+.visitRight {
+  padding: clamp(1.35rem, 3vw, 2.25rem);
+  background-color: var(--color-cream-dark);
+  border: 1px solid var(--border-on-cream);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: 1.5rem;
+}
+
+.hoursHeading {
+  font-size: 1.6rem;
+}
+
+.directContact {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-on-cream);
+  display: grid;
+  gap: 0.45rem;
+}
+
+.directContact a {
+  width: fit-content;
+  font-weight: 600;
+  color: var(--color-pink-ink);
+}
+
+/* Final contact prompt band — Charcoal */
+.contactBand {
+  background-color: var(--color-charcoal);
+  color: var(--color-cream);
+  padding-block: clamp(3rem, 6vw, 4.75rem);
+  border-top: 1px solid var(--border-on-charcoal);
+}
+
+.contactBandGrid {
+  display: grid;
+  gap: 1.75rem;
+  align-items: center;
+}
+
+.contactBandCopy {
+  display: grid;
+  gap: 0.85rem;
+  max-width: 38rem;
+}
+
+.contactBandActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+@media (min-width: 768px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 3rem;
+  }
+
+  .heroMedia {
+    padding-top: 2.25rem;
+  }
+
+  .aboutGrid {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 3.5rem;
+  }
+
+  .visitGrid {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 3.5rem;
+  }
+
+  .contactBandGrid {
+    grid-template-columns: minmax(0, 1.35fr) auto;
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 960px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 4.5rem;
+  }
+
+  .heroCopy {
+    padding-top: 1rem;
+  }
+
+  .heroMedia {
+    margin-bottom: -4.25rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .aboutSection {
+    padding-top: clamp(5rem, 8vw, 7.5rem);
+  }
+
+  .servicesGrid {
+    grid-template-columns: minmax(17rem, 4fr) minmax(0, 8fr);
+    gap: 4rem;
+  }
+
+  .servicesIntro {
+    position: sticky;
+    top: 7rem;
+  }
+
+  .bookingGrid {
+    grid-template-columns: minmax(17rem, 4fr) minmax(0, 8fr);
+    gap: 4rem;
+  }
+
+  .stepItem:nth-child(2) {
+    margin-left: 2rem;
+  }
+
+  .stepItem:nth-child(3) {
+    margin-left: 4rem;
+  }
+}
+

@@ -1,0 +1,95 @@
+.hero {
+  background-color: var(--color-charcoal);
+  color: var(--color-cream);
+  padding-block: clamp(3rem, 6vw, 4.75rem);
+  border-bottom: 1px solid var(--border-on-charcoal);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-cream);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 1.5rem;
+  height: 1px;
+  background-color: var(--color-pink);
+}
+
+.title {
+  font-size: clamp(2.25rem, 5vw, 3.6rem);
+  max-width: 16ch;
+}
+
+.lead {
+  max-width: 44ch;
+  margin-top: 1rem;
+  opacity: 0.9;
+}
+
+.mainSection {
+  background-color: var(--color-cream);
+  color: var(--color-charcoal);
+  padding-block: clamp(3.5rem, 6vw, 5.5rem);
+}
+
+.grid {
+  display: grid;
+  gap: 3rem;
+  align-items: start;
+}
+
+.infoCol {
+  display: grid;
+  gap: 2rem;
+}
+
+.infoCard {
+  padding: 1.5rem;
+  background-color: var(--color-cream-dark);
+  border: 1px solid var(--border-on-cream);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: 0.85rem;
+}
+
+.cardHeading {
+  font-size: 1.55rem;
+}
+
+.address {
+  font-style: normal;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.contactLink {
+  width: fit-content;
+  font-weight: 600;
+  color: var(--color-pink-ink);
+}
+
+.formCol {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.35rem, 3vw, 2.25rem);
+  background-color: var(--color-cream-dark);
+  border: 1px solid var(--border-on-cream);
+  border-radius: var(--radius-sm);
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 3.5rem;
+  }
+}
+

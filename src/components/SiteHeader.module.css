@@ -1,0 +1,140 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: var(--color-charcoal-deep);
+  color: var(--color-cream);
+  border-bottom: 1px solid var(--border-on-charcoal);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 4.75rem;
+  padding-block: 0.65rem;
+}
+
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding-block: 0.2rem;
+}
+
+.brandLogo {
+  width: clamp(9.25rem, 22vw, 12.25rem);
+  height: auto;
+}
+
+.desktopNav {
+  display: none;
+}
+
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.85rem;
+  background-color: transparent;
+  color: var(--color-cream);
+  border: 1px solid var(--border-on-charcoal-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-subtle),
+    color var(--duration-fast) var(--ease-subtle);
+}
+
+.menuButton:hover {
+  border-color: var(--color-pink);
+  color: var(--color-pink);
+}
+
+.mobileDrawer {
+  background-color: var(--color-charcoal-deep);
+  border-top: 1px solid var(--border-on-charcoal);
+  padding-block: 1.25rem 1.75rem;
+}
+
+.mobileList {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.mobileLink {
+  display: block;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border-on-charcoal);
+  text-decoration: none;
+  font-size: 1.0625rem;
+  color: var(--color-cream);
+}
+
+.mobileLink[aria-current="page"] {
+  color: var(--color-pink);
+}
+
+.mobileBookWrap {
+  margin-top: 1.15rem;
+}
+
+@media (min-width: 768px) {
+  .inner {
+    min-height: 5.5rem;
+  }
+
+  .menuButton,
+  .mobileDrawer {
+    display: none;
+  }
+
+  .desktopNav {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .navList {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+  }
+
+  .navLink {
+    position: relative;
+    padding-block: 0.35rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    color: var(--color-cream);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-subtle);
+  }
+
+  .navLink:hover {
+    color: var(--color-pink);
+  }
+
+  .navLink[aria-current="page"] {
+    color: var(--color-pink);
+  }
+
+  .navLink[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: var(--color-pink);
+  }
+}
+

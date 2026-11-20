@@ -1,0 +1,147 @@
+.hero {
+  background-color: var(--color-charcoal);
+  color: var(--color-cream);
+  padding-block: clamp(3rem, 6vw, 4.75rem);
+  border-bottom: 1px solid var(--border-on-charcoal);
+}
+
+.heroInner {
+  display: grid;
+  gap: 1.15rem;
+  max-width: 44rem;
+}
+
+.eyebrowRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-cream);
+}
+
+.title {
+  font-size: clamp(2.15rem, 4.8vw, 3.35rem);
+}
+
+.refBox {
+  display: inline-grid;
+  gap: 0.25rem;
+  width: fit-content;
+  padding: 0.95rem 1.35rem;
+  background-color: var(--color-charcoal-deep);
+  border-left: 3px solid var(--color-pink);
+  border-radius: var(--radius-sm);
+}
+
+.refLabel {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-pink);
+  font-weight: 600;
+}
+
+.refCode {
+  font-family: var(--font-sans);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+
+.emailNotice {
+  max-width: 52ch;
+  padding: 0.95rem 1.15rem;
+  background-color: var(--color-charcoal-light);
+  border: 1px solid var(--border-on-charcoal-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+}
+
+.bodySection {
+  background-color: var(--color-cream);
+  color: var(--color-charcoal);
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
+
+.grid {
+  display: grid;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.card {
+  padding: clamp(1.35rem, 3vw, 2rem);
+  background-color: var(--color-cream-dark);
+  border: 1px solid var(--border-on-cream);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: 1.25rem;
+}
+
+.cardHeading {
+  font-size: 1.55rem;
+}
+
+.detailList {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.detailRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border-on-cream);
+  font-size: 0.96rem;
+}
+
+.totalRow {
+  font-weight: 700;
+  font-size: 1.05rem;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding-top: 0.5rem;
+}
+
+.expectList {
+  padding-left: 1.2rem;
+  list-style: disc;
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.address {
+  font-style: normal;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.contactLink {
+  color: var(--color-pink-ink);
+  font-weight: 600;
+  width: fit-content;
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+    gap: 3.5rem;
+  }
+}
+
