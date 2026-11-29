@@ -1,0 +1,117 @@
+.section {
+  padding-block: 4rem 6rem;
+  background-color: var(--color-cream);
+  min-height: calc(100vh - 180px);
+  display: flex;
+  align-items: center;
+}
+
+.card {
+  max-width: 480px;
+  margin-inline: auto;
+  background-color: var(--color-cream-light);
+  border: 1px solid var(--border-on-cream);
+  border-radius: var(--radius-sm);
+  padding: 2.5rem 2rem;
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-pink-deep);
+  margin-bottom: 0.65rem;
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 3.5vw, 2.35rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-charcoal);
+  margin-bottom: 0.85rem;
+}
+
+.subcopy {
+  font-size: 0.95rem;
+  color: var(--color-charcoal);
+  opacity: 0.85;
+  line-height: 1.5;
+  margin-bottom: 2rem;
+}
+
+.errorBanner {
+  background-color: #fee2e2;
+  border: 1px solid #ef4444;
+  color: #991b1b;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  margin-bottom: 1.5rem;
+  text-align: left;
+}
+
+.googleBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 0.85rem 1.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1f2937;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-subtle),
+    border-color var(--duration-fast) var(--ease-subtle),
+    box-shadow var(--duration-fast) var(--ease-subtle);
+}
+
+.googleBtn:hover {
+  background-color: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.googleBtn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.googleIcon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.footerNotes {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-on-cream);
+  font-size: 0.825rem;
+  color: var(--color-charcoal);
+  opacity: 0.8;
+  line-height: 1.5;
+}
+
+.footerNotes a {
+  color: var(--color-charcoal);
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.guestLink {
+  margin-top: 1.25rem;
+  display: inline-block;
+  font-size: 0.875rem;
+  color: var(--color-charcoal);
+  text-decoration: underline;
+  font-weight: 600;
+}

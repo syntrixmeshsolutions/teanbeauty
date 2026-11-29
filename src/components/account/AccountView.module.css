@@ -1,0 +1,326 @@
+.section {
+  padding-block: 3.5rem 6rem;
+  background-color: var(--color-cream);
+  min-height: calc(100vh - 180px);
+}
+
+.topBar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-bottom: 2.5rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--border-on-cream);
+}
+
+@media (min-width: 640px) {
+  .topBar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.welcomeEyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-pink-deep);
+  margin-bottom: 0.35rem;
+}
+
+.welcomeHeading {
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 3.5vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-charcoal);
+  margin-bottom: 0.25rem;
+}
+
+.welcomeEmail {
+  font-size: 0.9375rem;
+  color: var(--color-charcoal);
+  opacity: 0.8;
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Tabs */
+.tabsList {
+  display: flex;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border-on-cream);
+  margin-bottom: 2rem;
+}
+
+.tabBtn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.75rem 1.25rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-charcoal);
+  opacity: 0.7;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-subtle);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tabBtn:hover {
+  opacity: 1;
+}
+
+.tabBtnActive {
+  opacity: 1;
+  color: var(--color-charcoal);
+  border-bottom-color: var(--color-pink-deep);
+}
+
+.tabBadge {
+  background-color: var(--color-cream-dark);
+  font-size: 0.75rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  font-weight: 700;
+}
+
+/* Empty State */
+.emptyState {
+  background-color: var(--color-cream-light);
+  border: 1px dashed var(--border-on-cream);
+  border-radius: var(--radius-sm);
+  padding: 3.5rem 2rem;
+  text-align: center;
+  max-width: 600px;
+  margin-inline: auto;
+}
+
+.emptyTitle {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: var(--color-charcoal);
+  margin-bottom: 0.5rem;
+}
+
+.emptyText {
+  font-size: 0.9375rem;
+  color: var(--color-charcoal);
+  opacity: 0.85;
+  margin-bottom: 1.5rem;
+}
+
+/* Booking Cards */
+.bookingGrid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.bookingCard {
+  background-color: var(--color-cream-light);
+  border: 1px solid var(--border-on-cream);
+  border-radius: var(--radius-sm);
+  padding: 1.75rem;
+  display: grid;
+  gap: 1.25rem;
+  transition: border-color var(--duration-fast) var(--ease-subtle);
+}
+
+.bookingCard:hover {
+  border-color: var(--color-charcoal);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.refBadge {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-charcoal);
+  background-color: var(--color-cream-dark);
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.5rem;
+}
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  text-transform: capitalize;
+}
+
+.statusConfirmed {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.statusCompleted {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+.statusCancelled {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.dateTimeRow {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--color-charcoal);
+  line-height: 1.3;
+}
+
+.serviceList {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.serviceItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  font-size: 0.95rem;
+  color: var(--color-charcoal);
+}
+
+.serviceName {
+  font-weight: 600;
+}
+
+.serviceOption {
+  opacity: 0.8;
+  font-size: 0.875rem;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-on-cream);
+}
+
+.totalAmount {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-charcoal);
+}
+
+.cardActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* Modals / Dialogs */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  backdrop-filter: blur(2px);
+}
+
+.modalContent {
+  background-color: var(--color-cream);
+  border: 1px solid var(--border-on-cream);
+  border-radius: var(--radius-sm);
+  max-width: 540px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 2.25rem 2rem;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+}
+
+.modalTitle {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  color: var(--color-charcoal);
+  margin-bottom: 0.75rem;
+}
+
+.modalSubcopy {
+  font-size: 0.9375rem;
+  color: var(--color-charcoal);
+  opacity: 0.85;
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+}
+
+.modalAlert {
+  background-color: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+}
+
+.modalActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.85rem;
+  margin-top: 1.75rem;
+}
+
+.btnDanger {
+  background-color: #dc2626;
+  color: #ffffff;
+  border: 1px solid #dc2626;
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-subtle);
+}
+
+.btnDanger:hover {
+  background-color: #b91c1c;
+}
+
+.btnDanger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

@@ -255,6 +255,8 @@ export function formatAudPrice(priceCents: number | null): string {
   return `$${dollars.toFixed(2)}`;
 }
 
+export const formatPriceAud = formatAudPrice;
+
 function formatIcsLocalStamp(isoUtc: string, timezone: string): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: timezone,

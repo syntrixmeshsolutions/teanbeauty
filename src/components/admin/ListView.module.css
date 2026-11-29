@@ -1,0 +1,187 @@
+.tableContainer {
+  background: #FFFFFF;
+  border: 1px solid #EAE6DF;
+  border-radius: 8px;
+  overflow-x: auto;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.thead {
+  background-color: #F8F6F1;
+  border-bottom: 1px solid #EAE6DF;
+}
+
+.th {
+  padding: 0.75rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #666666;
+  white-space: nowrap;
+}
+
+.tr {
+  border-bottom: 1px solid #F0ECE4;
+  transition: background-color 0.15s ease;
+}
+
+.tr:last-child {
+  border-bottom: none;
+}
+
+.tr:hover {
+  background-color: #FCFBF9;
+}
+
+.td {
+  padding: 0.875rem 1rem;
+  vertical-align: middle;
+  color: #333333;
+}
+
+.refCode {
+  font-family: monospace;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #373839;
+  background: #F4F2EB;
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+}
+
+.timePrimary {
+  font-weight: 600;
+  color: #222222;
+}
+
+.timeSecondary {
+  font-size: 0.75rem;
+  color: #777777;
+}
+
+.customerName {
+  font-weight: 600;
+  color: #222222;
+}
+
+.customerContact {
+  font-size: 0.75rem;
+  color: #777777;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin-top: 0.125rem;
+}
+
+.servicesList {
+  font-size: 0.8125rem;
+  color: #444444;
+  max-width: 260px;
+}
+
+.price {
+  font-weight: 600;
+  color: #222222;
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.badgeConfirmed {
+  background-color: #DEF7EC;
+  color: #03543F;
+}
+
+.badgeHeld {
+  background-color: #FEF08A;
+  color: #854D0E;
+}
+
+.badgeCompleted {
+  background-color: #E5E7EB;
+  color: #374151;
+}
+
+.badgeCancelled {
+  background-color: #FDE8E8;
+  color: #9B1C1C;
+  text-decoration: line-through;
+}
+
+.badgeNoShow {
+  background-color: #F3E8FF;
+  color: #6B21A8;
+}
+
+.overrideTag {
+  display: inline-block;
+  margin-left: 0.25rem;
+  font-size: 0.625rem;
+  color: #B45309;
+  background: #FEF3C7;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.actionsCell {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.actionBtn {
+  background: transparent;
+  border: 1px solid #D6D0C5;
+  border-radius: 4px;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #555555;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.actionBtn:hover {
+  background: #EAE5D9;
+  color: #222222;
+}
+
+.actionBtnPrimary {
+  background: #373839;
+  border-color: #373839;
+  color: #FFFFFF;
+}
+
+.actionBtnPrimary:hover {
+  background: #222222;
+  color: #FFFFFF;
+}
+
+.actionBtnDanger {
+  color: #DC2626;
+  border-color: #FCA5A5;
+}
+
+.actionBtnDanger:hover {
+  background: #FEE2E2;
+}

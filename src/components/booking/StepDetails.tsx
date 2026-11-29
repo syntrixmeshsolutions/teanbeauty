@@ -9,7 +9,6 @@ export interface GuestDetailsFormState {
   name: string;
   mobile: string;
   email: string;
-  notes: string;
   acceptedPolicies: boolean;
   tnb_hp_note: string; // neutral honeypot
 }
@@ -18,7 +17,6 @@ export interface GuestDetailsErrors {
   name?: string;
   mobile?: string;
   email?: string;
-  notes?: string;
   acceptedPolicies?: string;
 }
 
@@ -40,8 +38,6 @@ interface StepDetailsProps {
   timezone: string;
   durationLabel: string;
   totalCents: number | null;
-  staffName: string;
-  matchedStylist?: boolean;
   onChange: (patch: Partial<GuestDetailsFormState>) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onBack: () => void;
@@ -58,8 +54,6 @@ export function StepDetails({
   timezone,
   durationLabel,
   totalCents,
-  staffName,
-  matchedStylist = false,
   onChange,
   onSubmit,
   onBack,
@@ -67,7 +61,6 @@ export function StepDetails({
   const nameRef = useRef<HTMLInputElement | null>(null);
   const mobileRef = useRef<HTMLInputElement | null>(null);
   const emailRef = useRef<HTMLInputElement | null>(null);
-  const notesRef = useRef<HTMLTextAreaElement | null>(null);
   const policiesRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -78,8 +71,6 @@ export function StepDetails({
       mobileRef.current?.focus();
     } else if (errors.email) {
       emailRef.current?.focus();
-    } else if (errors.notes) {
-      notesRef.current?.focus();
     } else if (errors.acceptedPolicies) {
       policiesRef.current?.focus();
     }
@@ -182,28 +173,6 @@ export function StepDetails({
             ) : null}
           </div>
         </div>
-
-        <div className={styles.field}>
-          <label htmlFor="booking-notes" className={styles.label}>
-            Notes for your appointment (optional)
-          </label>
-          <textarea
-            ref={notesRef}
-            id="booking-notes"
-            name="notes"
-            className={styles.textarea}
-            placeholder="Anything helpful for your therapist to know before you arrive."
-            value={values.notes}
-            onChange={(e) => onChange({ notes: e.target.value })}
-            aria-invalid={Boolean(errors.notes)}
-            aria-describedby={errors.notes ? "booking-notes-error" : undefined}
-          />
-          {errors.notes ? (
-            <p id="booking-notes-error" className={styles.fieldError} role="alert">
-              {errors.notes}
-            </p>
-          ) : null}
-        </div>
       </div>
 
       <div className={styles.reviewBox} aria-label="Booking review">
@@ -220,24 +189,6 @@ export function StepDetails({
           ))}
         </ul>
         <div className={styles.summaryMeta}>
-          <div className={styles.summaryRow}>
-            <span>Stylist</span>
-            <strong>
-              With {staffName}
-              {matchedStylist ? (
-                <span
-                  style={{
-                    display: "block",
-                    fontSize: "0.82rem",
-                    fontWeight: 400,
-                    opacity: 0.85,
-                  }}
-                >
-                  (Matched based on availability)
-                </span>
-              ) : null}
-            </strong>
-          </div>
           <div className={styles.summaryRow}>
             <span>Date &amp; time</span>
             <strong>

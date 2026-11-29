@@ -5,16 +5,15 @@ import {
   jsonNotConfiguredError,
 } from "@/lib/booking/errors";
 import { checkRateLimit, getClientIp } from "@/lib/booking/rate-limit";
-import { bookingRequiresSafetyCheck, getStaffName } from "@/lib/booking/server-helpers";
 import type { ConfirmApiResponse } from "@/lib/booking/types";
 import { confirmRequestSchema } from "@/lib/booking/validation";
+import { createServerSupabaseClient } from "@/lib/supabase/server-client";
 import { getAdminSupabaseClient } from "@/lib/supabase/server";
 
 interface BookingRow {
   id: string;
   reference: string;
   manage_token: string;
-  staff_id: string;
   start_at: string;
   end_at: string;
   total_cents: number;
@@ -71,8 +70,6 @@ export async function POST(request: Request) {
         startAt: nowIso,
         endAt: nowIso,
         totalCents: null,
-        staffId: "00000000-0000-0000-0000-000000000000",
-        staffName: "Stylist",
       };
       return NextResponse.json(fakeOk, { status: 200 });
     }
@@ -99,35 +96,31 @@ export async function POST(request: Request) {
     );
   }
 
+  // Detect logged in user session if present
+  let activeUserId: string | null = null;
   try {
-    const needsSafety = await bookingRequiresSafetyCheck(
-      supabase,
-      parsed.data.bookingId
-    );
-    if (needsSafety && !parsed.data.safetyConsent) {
-      console.warn("[booking/confirm] validation_failed fields:", ["safetyConsent"]);
-      return NextResponse.json(
-        {
-          code: "validation_failed",
-          error: "Please complete the safety check consent before confirming your booking.",
-          fields: {
-            safetyConsent:
-              "Please complete the safety check consent before confirming your booking.",
-          },
-        },
-        { status: 422 }
-      );
+    const userClient = await createServerSupabaseClient();
+    if (userClient) {
+      const { data: userData } = await userClient.auth.getUser();
+      activeUserId = userData.user?.id ?? null;
     }
+  } catch {
+    // Session read error fallback
+  }
 
+  try {
     const { data, error } = await supabase.rpc("confirm_booking", {
       p_booking_id: parsed.data.bookingId,
       p_manage_token: parsed.data.manageToken,
       p_name: parsed.data.name,
       p_email: parsed.data.email,
       p_mobile: parsed.data.mobile,
-      p_notes: parsed.data.notes ?? null,
-      p_allergy_notes: parsed.data.allergyNotes ?? null,
-      p_safety_consent: parsed.data.safetyConsent,
+      p_allergies: parsed.data.allergies ?? null,
+      p_skin_conditions: parsed.data.skinConditions ?? null,
+      p_pregnancy: parsed.data.pregnancy ?? null,
+      p_recent_treatments: parsed.data.recentTreatments ?? null,
+      p_other_notes: parsed.data.otherNotes ?? parsed.data.notes ?? null,
+      p_confirmed_accurate: parsed.data.confirmedAccurate,
     });
 
     if (error) {
@@ -143,9 +136,27 @@ export async function POST(request: Request) {
       );
     }
 
-    const staffName = booking.staff_id
-      ? await getStaffName(supabase, booking.staff_id)
-      : "Your Stylist";
+    // Link user_id if logged in, or if email matches an existing user
+    if (activeUserId) {
+      await supabase
+        .from("bookings")
+        .update({ user_id: activeUserId, profile_id: activeUserId })
+        .eq("id", booking.id);
+    } else if (parsed.data.email) {
+      // If customer booked as guest with an email matching an existing account, link it
+      const { data: profileMatch } = await supabase
+        .from("profiles")
+        .select("id")
+        .ilike("email", parsed.data.email.trim())
+        .maybeSingle();
+
+      if (profileMatch) {
+        await supabase
+          .from("bookings")
+          .update({ user_id: profileMatch.id, profile_id: profileMatch.id })
+          .eq("id", booking.id);
+      }
+    }
 
     const response: ConfirmApiResponse = {
       bookingId: booking.id,
@@ -154,11 +165,9 @@ export async function POST(request: Request) {
       startAt: new Date(booking.start_at).toISOString(),
       endAt: new Date(booking.end_at).toISOString(),
       totalCents: booking.total_cents === 0 ? null : booking.total_cents,
-      staffId: booking.staff_id,
-      staffName,
     };
 
-    return NextResponse.json(response);
+    return NextResponse.json(response, { status: 200 });
   } catch (err) {
     return jsonDatabaseError(err);
   }

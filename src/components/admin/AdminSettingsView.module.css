@@ -1,0 +1,237 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.headerRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.pageTitle {
+  font-family: var(--font-bodoni), Georgia, serif;
+  font-size: 2rem;
+  font-weight: 400;
+  color: #373839;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 0.875rem;
+  color: #666666;
+}
+
+.tabsNav {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 1px solid #EAE6DF;
+  padding-bottom: 0.25rem;
+}
+
+.tabBtn {
+  background: transparent;
+  border: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #666666;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tabBtn:hover {
+  color: #222222;
+  background-color: #F4F2EB;
+}
+
+.tabBtnActive {
+  color: #373839;
+  font-weight: 600;
+  background-color: #EAE5D9;
+}
+
+.card {
+  background: #FFFFFF;
+  border: 1px solid #EAE6DF;
+  border-radius: 8px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.cardTitle {
+  font-family: var(--font-bodoni), Georgia, serif;
+  font-size: 1.25rem;
+  color: #373839;
+  margin: 0;
+}
+
+.cardDesc {
+  font-size: 0.8125rem;
+  color: #666666;
+  margin-top: -0.5rem;
+}
+
+.hoursGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.hourRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: #FAF9F6;
+  border: 1px solid #EAE6DF;
+  border-radius: 6px;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.dayLabel {
+  width: 110px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #333333;
+}
+
+.timeInputs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.timeInput {
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #D6D0C5;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  background: #FFFFFF;
+}
+
+.closedText {
+  font-size: 0.8125rem;
+  color: #888888;
+  font-style: italic;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .formGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.formField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.fieldLabel {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #444444;
+}
+
+.fieldHint {
+  font-size: 0.75rem;
+  color: #777777;
+}
+
+.input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #D6D0C5;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  background-color: #FFFFFF;
+  color: #222222;
+}
+
+.saveBtn {
+  align-self: flex-start;
+  background-color: #B7418C;
+  color: #FFFFFF;
+  padding: 0.625rem 1.25rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.saveBtn:hover {
+  background-color: #9C3375;
+}
+
+.saveBtn:disabled {
+  opacity: 0.6;
+}
+
+.closureTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.closureTh {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  background: #F8F6F1;
+  border-bottom: 1px solid #EAE6DF;
+  color: #666666;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.closureTd {
+  padding: 0.75rem;
+  border-bottom: 1px solid #F0ECE4;
+  color: #333333;
+}
+
+.addClosureBox {
+  background: #FAF9F6;
+  border: 1px solid #EAE6DF;
+  border-radius: 6px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.addClosureRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .addClosureRow {
+    grid-template-columns: 2fr 1.5fr 1.5fr auto;
+    align-items: flex-end;
+  }
+}
+
+.successNotice {
+  background-color: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  color: #065F46;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+}

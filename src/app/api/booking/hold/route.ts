@@ -6,16 +6,16 @@ import {
   jsonValidationError,
 } from "@/lib/booking/errors";
 import { checkRateLimit, getClientIp } from "@/lib/booking/rate-limit";
-import { getStaffName, runBookingQuote } from "@/lib/booking/server-helpers";
+import { runBookingQuote } from "@/lib/booking/server-helpers";
 import type { HoldApiResponse } from "@/lib/booking/types";
 import { holdRequestSchema } from "@/lib/booking/validation";
+import { createServerSupabaseClient } from "@/lib/supabase/server-client";
 import { getAdminSupabaseClient } from "@/lib/supabase/server";
 
 interface BookingRow {
   id: string;
   reference: string;
   manage_token: string;
-  staff_id: string;
   hold_expires_at: string;
   start_at: string;
   end_at: string;
@@ -59,12 +59,23 @@ export async function POST(request: Request) {
     return jsonValidationError(parsed.error);
   }
 
+  // Detect logged in user session if present
+  let activeUserId: string | null = null;
+  try {
+    const userClient = await createServerSupabaseClient();
+    if (userClient) {
+      const { data: userData } = await userClient.auth.getUser();
+      activeUserId = userData.user?.id ?? null;
+    }
+  } catch {
+    // Session read error fallback
+  }
+
   try {
     const { data, error } = await supabase.rpc("create_booking_hold", {
       p_start_at: parsed.data.startAt,
       p_items: parsed.data.items,
-      p_staff_id: parsed.data.staffId ?? null,
-      p_profile_id: null,
+      p_profile_id: activeUserId,
     });
 
     if (error) {
@@ -76,9 +87,13 @@ export async function POST(request: Request) {
       return jsonError(500, "hold_failed", "Could not hold this time. Please try again.");
     }
 
-    const staffName = booking.staff_id
-      ? await getStaffName(supabase, booking.staff_id)
-      : "Your Stylist";
+    // Attach user_id explicitly if held by logged in user
+    if (activeUserId) {
+      await supabase
+        .from("bookings")
+        .update({ user_id: activeUserId })
+        .eq("id", booking.id);
+    }
 
     // Determine whether total should be displayed as Price TBC (null)
     let totalCents: number | null = booking.total_cents;
@@ -99,8 +114,6 @@ export async function POST(request: Request) {
       startAt: new Date(booking.start_at).toISOString(),
       endAt: new Date(booking.end_at).toISOString(),
       totalCents,
-      staffId: booking.staff_id,
-      staffName,
     };
 
     return NextResponse.json(response, { status: 201 });
@@ -108,4 +121,3 @@ export async function POST(request: Request) {
     return jsonDatabaseError(err);
   }
 }
-

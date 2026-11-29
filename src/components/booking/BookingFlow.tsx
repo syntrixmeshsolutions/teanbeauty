@@ -13,13 +13,12 @@ import type {
   BookingCatalogData,
   BookingRpcItem,
   BookingService,
-  BookingStaff,
   ConfirmApiResponse,
   DatesApiResponse,
   HoldApiResponse,
   QuoteApiResponse,
+  SafetyCheckAnswers,
   SlotsApiResponse,
-  StaffApiResponse,
 } from "@/lib/booking/types";
 import {
   MOBILE_ERROR_MESSAGE,
@@ -34,19 +33,17 @@ import {
   getTodayDateStr,
 } from "@/lib/melbourne-time";
 import styles from "./BookingFlow.module.css";
-import {
-  StepDateTime,
-} from "./StepDateTime";
+import { StepDateTime } from "./StepDateTime";
 import {
   StepDetails,
   type GuestDetailsErrors,
   type GuestDetailsFormState,
 } from "./StepDetails";
-import { StepSafety, type PatchTestAnswer } from "./StepSafety";
+import { StepSafety } from "./StepSafety";
 import { StepServices, type SelectedServiceEntry } from "./StepServices";
-import { StepStylist } from "./StepStylist";
+import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
-type StepId = "services" | "stylist" | "datetime" | "safety" | "details";
+type StepId = "services" | "datetime" | "safety" | "details";
 
 interface ActiveHold {
   bookingId: string;
@@ -56,23 +53,18 @@ interface ActiveHold {
   startAt: string;
   endAt: string;
   totalCents: number | null;
-  staffId: string;
-  staffName: string;
 }
 
 interface StoredBookingSession {
   selected: SelectedServiceEntry[];
-  selectedStaffId: string | null;
   selectedDate: string | null;
   visibleMonth: string | null;
   hold: ActiveHold | null;
   step: StepId;
-  allergyText: string;
-  patchTest: PatchTestAnswer;
-  safetyConsent: boolean;
+  safety: SafetyCheckAnswers;
 }
 
-const SESSION_KEY = "tnb_booking_flow_v1";
+const SESSION_KEY = "tnb_booking_flow_v2";
 
 const SLUG_ALIASES: Record<string, string> = {
   "lash-extensions-natural-or-classic": "lash-extensions-natural-classic",
@@ -135,13 +127,6 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [quoteError, setQuoteError] = useState<string | null>(null);
 
-  // Stylist state
-  const [staffList, setStaffList] = useState<BookingStaff[]>([]);
-  const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
-  const [staffLoading, setStaffLoading] = useState(false);
-  const [staffError, setStaffError] = useState<string | null>(null);
-  const [stylistResetNotice, setStylistResetNotice] = useState<string | null>(null);
-
   // Date & time state
   const [today, setToday] = useState(initialToday);
   const [maxDate, setMaxDate] = useState(initialMaxDate);
@@ -166,9 +151,14 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
   const [globalMessage, setGlobalMessage] = useState<string | null>(null);
 
   // Safety check state
-  const [allergyText, setAllergyText] = useState("");
-  const [patchTest, setPatchTest] = useState<PatchTestAnswer>("not_sure");
-  const [safetyConsent, setSafetyConsent] = useState(false);
+  const [safety, setSafety] = useState<SafetyCheckAnswers>({
+    allergies: "",
+    skinConditions: "",
+    pregnancy: "no",
+    recentTreatments: "",
+    otherNotes: "",
+    confirmedAccurate: false,
+  });
   const [safetyError, setSafetyError] = useState<string | null>(null);
 
   // Guest details state
@@ -176,7 +166,6 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
     name: "",
     mobile: "",
     email: "",
-    notes: "",
     acceptedPolicies: false,
     tnb_hp_note: "",
   });
@@ -186,6 +175,32 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const detailsOpenedAtRef = useRef<number>(0);
+
+  // If customer is logged in, prefill their name and email
+  useEffect(() => {
+    try {
+      const supabase = createBrowserSupabaseClient();
+      supabase.auth.getUser().then(({ data }) => {
+        const u = data.user;
+        if (u) {
+          const fullName =
+            (u.user_metadata?.full_name as string | undefined) ||
+            (u.user_metadata?.name as string | undefined) ||
+            [u.user_metadata?.first_name, u.user_metadata?.last_name]
+              .filter(Boolean)
+              .join(" ");
+
+          setDetails((prev) => ({
+            ...prev,
+            name: prev.name ? prev.name : fullName || "",
+            email: prev.email ? prev.email : u.email || "",
+          }));
+        }
+      });
+    } catch {
+      // Ignore if supabase not configured
+    }
+  }, []);
 
   // Mobile sticky drawer
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -215,35 +230,16 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
       );
   }, [selected, serviceById]);
 
-  const requiresSafetyCheck = useMemo(
-    () => selectedServicesResolved.some((item) => item.service.requiresSafetyCheck),
-    [selectedServicesResolved]
+  // Standard 4 steps in progress indicator
+  const visibleSteps = useMemo<Array<{ id: StepId; label: string; number: number }>>(
+    () => [
+      { id: "services", label: "Services", number: 1 },
+      { id: "datetime", label: "Date & time", number: 2 },
+      { id: "safety", label: "Safety check", number: 3 },
+      { id: "details", label: "Your details", number: 4 },
+    ],
+    []
   );
-
-  const singleQualifiedStaff = useMemo(
-    () => (staffList.length === 1 ? staffList[0] : null),
-    [staffList]
-  );
-
-  const effectiveStaffId = useMemo(
-    () => (singleQualifiedStaff ? singleQualifiedStaff.id : selectedStaffId),
-    [singleQualifiedStaff, selectedStaffId]
-  );
-
-  const visibleSteps = useMemo<Array<{ id: StepId; label: string }>>(() => {
-    const list: Array<{ id: StepId; label: string }> = [
-      { id: "services", label: "Services" },
-    ];
-    if (staffList.length > 1) {
-      list.push({ id: "stylist", label: "Stylist" });
-    }
-    list.push({ id: "datetime", label: "Date & time" });
-    if (requiresSafetyCheck) {
-      list.push({ id: "safety", label: "Safety check" });
-    }
-    list.push({ id: "details", label: "Your details" });
-    return list;
-  }, [staffList.length, requiresSafetyCheck]);
 
   const rpcItems = useMemo<BookingRpcItem[]>(
     () =>
@@ -274,7 +270,7 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
   }, []);
 
   const fetchDates = useCallback(
-    async (items: BookingRpcItem[], month: string, staffId: string | null) => {
+    async (items: BookingRpcItem[], month: string) => {
       if (items.length === 0) return;
       setLoadingDates(true);
       setDatesError(null);
@@ -282,7 +278,7 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
         const res = await fetch("/api/booking/dates", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ items, month, staffId }),
+          body: JSON.stringify({ items, month }),
         });
         const data = (await res.json()) as DatesApiResponse & { error?: string };
         if (!res.ok) {
@@ -308,7 +304,7 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
   );
 
   const fetchSlots = useCallback(
-    async (items: BookingRpcItem[], dateStr: string, staffId: string | null) => {
+    async (items: BookingRpcItem[], dateStr: string) => {
       if (items.length === 0) return;
       setLoadingSlots(true);
       setSlotsError(null);
@@ -316,7 +312,7 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
         const res = await fetch("/api/booking/slots", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ items, date: dateStr, staffId }),
+          body: JSON.stringify({ items, date: dateStr }),
         });
         const data = (await res.json()) as SlotsApiResponse & { error?: string };
         if (!res.ok) {
@@ -370,36 +366,25 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
             setSelected(validSelected);
             if (saved.visibleMonth) setVisibleMonth(saved.visibleMonth);
             if (saved.selectedDate) setSelectedDate(saved.selectedDate);
-            if (typeof saved.allergyText === "string") setAllergyText(saved.allergyText);
-            if (saved.patchTest) setPatchTest(saved.patchTest);
-            if (typeof saved.safetyConsent === "boolean") {
-              setSafetyConsent(saved.safetyConsent);
-            }
+            if (saved.safety) setSafety(saved.safety);
 
             if (saved.hold) {
               const msRemaining = Date.parse(saved.hold.holdExpiresAt) - Date.now();
               if (msRemaining > 2000) {
                 setHold(saved.hold);
                 setSecondsLeft(Math.ceil(msRemaining / 1000));
-                if (saved.selectedStaffId !== undefined) {
-                  setSelectedStaffId(saved.selectedStaffId);
-                }
                 if (saved.step) {
                   setStep(saved.step);
                 }
               } else {
                 setHold(null);
-                setSelectedStaffId(null);
                 setGlobalMessage(
                   "Your held time has expired. Please choose another available slot."
                 );
                 setStep("datetime");
               }
             } else {
-              if (saved.selectedStaffId !== undefined) {
-                setSelectedStaffId(saved.selectedStaffId);
-              }
-              if (saved.step === "stylist" || saved.step === "datetime") {
+              if (saved.step === "datetime") {
                 setStep(saved.step);
               }
             }
@@ -435,31 +420,17 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
     try {
       const payload: StoredBookingSession = {
         selected,
-        selectedStaffId,
         selectedDate,
         visibleMonth,
         hold,
         step,
-        allergyText,
-        patchTest,
-        safetyConsent,
+        safety,
       };
       window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(payload));
     } catch {
       // Ignore storage failures
     }
-  }, [
-    hydrated,
-    selected,
-    selectedStaffId,
-    selectedDate,
-    visibleMonth,
-    hold,
-    step,
-    allergyText,
-    patchTest,
-    safetyConsent,
-  ]);
+  }, [hydrated, selected, selectedDate, visibleMonth, hold, step, safety]);
 
   // Fetch live quote whenever selected items change
   useEffect(() => {
@@ -506,83 +477,25 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
     return () => controller.abort();
   }, [hydrated, itemsKey, rpcItems]);
 
-  // Fetch available stylists whenever selected items change
-  useEffect(() => {
-    if (!hydrated) return;
-    if (rpcItems.length === 0) {
-      Promise.resolve().then(() => {
-        setStaffList([]);
-        setStaffLoading(false);
-        setStaffError(null);
-      });
-      return;
-    }
-
-    const controller = new AbortController();
-    const run = async () => {
-      setStaffLoading(true);
-      setStaffError(null);
-      try {
-        const res = await fetch("/api/booking/staff", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ items: rpcItems }),
-          signal: controller.signal,
-        });
-        const data = (await res.json()) as StaffApiResponse & { error?: string };
-        if (controller.signal.aborted) return;
-        if (!res.ok) {
-          setStaffError(data.error ?? "Could not load available stylists.");
-          setStaffList([]);
-          return;
-        }
-        setStaffList(data.staff);
-        // Check if previously chosen stylist can still perform all services
-        setSelectedStaffId((current) => {
-          if (current !== null) {
-            const stillQualified = data.staff.some((s) => s.id === current);
-            if (!stillQualified) {
-              setStylistResetNotice(
-                "Your chosen stylist cannot perform this service combination, so we've reset to Any available stylist."
-              );
-              return null;
-            }
-          }
-          return current;
-        });
-      } catch {
-        if (controller.signal.aborted) return;
-        setStaffError("Could not load available stylists. Please try again.");
-      } finally {
-        if (!controller.signal.aborted) {
-          setStaffLoading(false);
-        }
-      }
-    };
-    void run();
-
-    return () => controller.abort();
-  }, [hydrated, itemsKey, rpcItems]);
-
-  // Load dates when entering Step 2 or changing month or changing stylist
+  // Load dates when entering Step 2 or changing month
   useEffect(() => {
     if (!hydrated || step !== "datetime" || rpcItems.length === 0) return;
     const timer = window.setTimeout(() => {
-      void fetchDates(rpcItems, visibleMonth, effectiveStaffId);
+      void fetchDates(rpcItems, visibleMonth);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [hydrated, step, visibleMonth, itemsKey, rpcItems, effectiveStaffId, fetchDates]);
+  }, [hydrated, step, visibleMonth, itemsKey, rpcItems, fetchDates]);
 
-  // Load slots when Step 2 has a selectedDate or changing stylist
+  // Load slots when Step 2 has a selectedDate
   useEffect(() => {
     if (!hydrated || step !== "datetime" || !selectedDate || rpcItems.length === 0) {
       return;
     }
     const timer = window.setTimeout(() => {
-      void fetchSlots(rpcItems, selectedDate, effectiveStaffId);
+      void fetchSlots(rpcItems, selectedDate);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [hydrated, step, selectedDate, itemsKey, rpcItems, effectiveStaffId, fetchSlots]);
+  }, [hydrated, step, selectedDate, itemsKey, rpcItems, fetchSlots]);
 
   // Hold countdown ticker + key-moment screen reader announcements
   useEffect(() => {
@@ -606,10 +519,10 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
         );
         setStep("datetime");
         if (selectedDate && rpcItems.length > 0) {
-          void fetchSlots(rpcItems, selectedDate, effectiveStaffId);
+          void fetchSlots(rpcItems, selectedDate);
         }
         if (rpcItems.length > 0) {
-          void fetchDates(rpcItems, visibleMonth, effectiveStaffId);
+          void fetchDates(rpcItems, visibleMonth);
         }
         return;
       }
@@ -635,15 +548,7 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
       window.clearTimeout(initialTimeout);
       window.clearInterval(interval);
     };
-  }, [
-    hold,
-    selectedDate,
-    rpcItems,
-    visibleMonth,
-    effectiveStaffId,
-    fetchSlots,
-    fetchDates,
-  ]);
+  }, [hold, selectedDate, rpcItems, visibleMonth, fetchSlots, fetchDates]);
 
   // Move keyboard focus to step heading when navigating between steps
   useEffect(() => {
@@ -725,21 +630,6 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
     }
   };
 
-  const handleSelectStylist = (staffId: string | null) => {
-    if (selectedStaffId === staffId) return;
-    setStylistResetNotice(null);
-    setSelectedStaffId(staffId);
-    if (hold) {
-      const old = hold;
-      setHold(null);
-      setSecondsLeft(0);
-      void releaseHoldOnServer(old);
-    }
-    setSelectedDate(null);
-    setSlots([]);
-    setNextAvailableDate(null);
-  };
-
   // Slot holding
   const handleSelectSlot = async (slotIso: string) => {
     if (holdingSlotIso !== null) return;
@@ -763,7 +653,6 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
         body: JSON.stringify({
           items: rpcItems,
           startAt: slotIso,
-          staffId: effectiveStaffId,
         }),
       });
 
@@ -778,9 +667,9 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
             "Sorry, someone just took that time. Fresh times are shown below."
           );
           if (selectedDate) {
-            void fetchSlots(rpcItems, selectedDate, effectiveStaffId);
+            void fetchSlots(rpcItems, selectedDate);
           }
-          void fetchDates(rpcItems, visibleMonth, effectiveStaffId);
+          void fetchDates(rpcItems, visibleMonth);
           return;
         }
         setGlobalMessage(
@@ -797,8 +686,6 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
         startAt: data.startAt,
         endAt: data.endAt,
         totalCents: data.totalCents,
-        staffId: data.staffId,
-        staffName: data.staffName,
       };
       const initialSeconds = Math.max(
         1,
@@ -823,30 +710,18 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
   const handleContinueFromServices = () => {
     if (selected.length === 0) return;
     setGlobalMessage(null);
-    setStylistResetNotice(null);
-    if (staffList.length === 1) {
-      setSelectedStaffId(staffList[0].id);
-      navigateStep("datetime");
-    } else {
-      navigateStep("stylist");
-    }
-  };
-
-  const handleContinueFromStylist = () => {
-    setGlobalMessage(null);
-    setStylistResetNotice(null);
     navigateStep("datetime");
   };
 
   const handleContinueFromDateTime = () => {
     if (!hold) return;
     setGlobalMessage(null);
-    navigateStep(requiresSafetyCheck ? "safety" : "details");
+    navigateStep("safety");
   };
 
   const handleContinueFromSafety = () => {
-    if (!safetyConsent) {
-      setSafetyError("Please tick the box to confirm you are happy to proceed.");
+    if (!safety.confirmedAccurate) {
+      setSafetyError("Please tick the box to confirm the information above is accurate.");
       return;
     }
     setSafetyError(null);
@@ -866,7 +741,6 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
 
     const trimmedName = details.name.trim();
     const trimmedEmail = details.email.trim();
-    const trimmedNotes = details.notes.trim();
 
     const nextErrors: GuestDetailsErrors = {};
     if (trimmedName.length < 2) {
@@ -879,9 +753,6 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
     }
     if (!EMAIL_PATTERN.test(trimmedEmail) || trimmedEmail.length > 200) {
       nextErrors.email = "Please enter a valid email address.";
-    }
-    if (trimmedNotes.length > 1000) {
-      nextErrors.notes = "Notes must be 1000 characters or fewer.";
     }
     if (!details.acceptedPolicies) {
       nextErrors.acceptedPolicies =
@@ -898,17 +769,6 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
     setSubmitting(true);
     setSubmitError(null);
 
-    const patchLabel =
-      patchTest === "yes" ? "Yes" : patchTest === "no" ? "No" : "Not sure";
-    const combinedAllergyNotes = requiresSafetyCheck
-      ? [
-          `Patch test: ${patchLabel}`,
-          allergyText.trim() ? `Notes: ${allergyText.trim()}` : "",
-        ]
-          .filter(Boolean)
-          .join(". ")
-      : undefined;
-
     try {
       const res = await fetch("/api/booking/confirm", {
         method: "POST",
@@ -919,9 +779,12 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
           name: trimmedName,
           email: trimmedEmail,
           mobile: normalizeAustralianMobile(details.mobile),
-          notes: trimmedNotes.length > 0 ? trimmedNotes : undefined,
-          allergyNotes: combinedAllergyNotes,
-          safetyConsent: requiresSafetyCheck ? safetyConsent : false,
+          allergies: safety.allergies.trim() || undefined,
+          skinConditions: safety.skinConditions.trim() || undefined,
+          pregnancy: safety.pregnancy,
+          recentTreatments: safety.recentTreatments.trim() || undefined,
+          otherNotes: safety.otherNotes.trim() || undefined,
+          confirmedAccurate: safety.confirmedAccurate,
           tnb_hp_note: details.tnb_hp_note,
           formLoadedAt:
             detailsOpenedAtRef.current > 0 ? detailsOpenedAtRef.current : undefined,
@@ -942,13 +805,13 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
           );
           navigateStep("datetime");
           if (selectedDate) {
-            void fetchSlots(rpcItems, selectedDate, effectiveStaffId);
+            void fetchSlots(rpcItems, selectedDate);
           }
           return;
         }
         if (res.status === 422 && data.fields) {
-          if (data.fields.safetyConsent) {
-            setSafetyError(data.fields.safetyConsent);
+          if (data.fields.confirmedAccurate) {
+            setSafetyError(data.fields.confirmedAccurate);
             navigateStep("safety");
             return;
           }
@@ -956,7 +819,6 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
           if (data.fields.name) serverFieldErrors.name = data.fields.name;
           if (data.fields.mobile) serverFieldErrors.mobile = data.fields.mobile;
           if (data.fields.email) serverFieldErrors.email = data.fields.email;
-          if (data.fields.notes) serverFieldErrors.notes = data.fields.notes;
           if (Object.keys(serverFieldErrors).length > 0) {
             setDetailsErrors(serverFieldErrors);
             setErrorFocusTick((prev) => prev + 1);
@@ -975,11 +837,8 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
         // Ignore storage error
       }
 
-      const isMatchedAny = selectedStaffId === null;
       router.push(
-        `/book/confirmed?id=${encodeURIComponent(data.bookingId)}&token=${encodeURIComponent(data.manageToken)}${
-          isMatchedAny ? "&any=1" : ""
-        }`
+        `/book/confirmed?id=${encodeURIComponent(data.bookingId)}&token=${encodeURIComponent(data.manageToken)}`
       );
     } catch {
       setSubmitError(
@@ -993,13 +852,12 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
 
   const canReachStep = (target: StepId): boolean => {
     if (target === "services") return true;
-    if (target === "stylist") return selected.length > 0 && staffList.length > 1;
     if (target === "datetime") return selected.length > 0;
     if (target === "safety") return selected.length > 0 && Boolean(hold);
     if (target === "details") {
-      if (selected.length === 0 || !hold) return false;
-      if (requiresSafetyCheck && !safetyConsent) return false;
-      return true;
+      return (
+        selected.length > 0 && Boolean(hold) && safety.confirmedAccurate
+      );
     }
     return false;
   };
@@ -1009,7 +867,6 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
 
   const currentStepTitle = {
     services: "Choose your services",
-    stylist: "Choose your stylist",
     datetime: "Choose a date & time",
     safety: "Quick safety check",
     details: "Your details",
@@ -1018,30 +875,20 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
   const showSummaryPrimaryAction = step !== "details";
   const primaryActionLabel =
     step === "services"
-      ? staffList.length > 1
-        ? "Continue to stylist"
-        : "Continue to date & time"
-      : step === "stylist"
-        ? "Continue to date & time"
-        : step === "datetime"
-          ? requiresSafetyCheck
-            ? "Continue to safety check"
-            : "Continue to your details"
-          : "Continue to your details";
+      ? "Continue to date & time"
+      : step === "datetime"
+        ? "Continue to safety check"
+        : "Continue to your details";
   const primaryActionDisabled =
     step === "services"
       ? selected.length === 0 || quoteLoading
-      : step === "stylist"
-        ? staffLoading
-        : step === "datetime"
-          ? !hold || holdingSlotIso !== null
-          : !safetyConsent;
+      : step === "datetime"
+        ? !hold || holdingSlotIso !== null
+        : !safety.confirmedAccurate;
 
   const handlePrimarySummaryAction = () => {
     if (step === "services") {
       handleContinueFromServices();
-    } else if (step === "stylist") {
-      handleContinueFromStylist();
     } else if (step === "datetime") {
       handleContinueFromDateTime();
     } else if (step === "safety") {
@@ -1068,7 +915,7 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
         <div className="container">
           <nav className={styles.stepNav} aria-label="Booking steps">
             <ol className={styles.stepList}>
-              {visibleSteps.map((item, idx) => {
+              {visibleSteps.map((item) => {
                 const isActive = item.id === step;
                 const clickable = !isActive && canReachStep(item.id);
                 return (
@@ -1082,7 +929,7 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
                       } ${clickable ? styles.stepItemClickable : ""}`}
                       onClick={() => clickable && navigateStep(item.id)}
                     >
-                      <span className={styles.stepNum}>{idx + 1}.</span>
+                      <span className={styles.stepNum}>{item.number}.</span>
                       <span>{item.label}</span>
                     </button>
                   </li>
@@ -1118,15 +965,6 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
             </div>
           ) : null}
 
-          {stylistResetNotice ? (
-            <div
-              className={`${styles.alertBanner} ${styles.alertHold}`}
-              role="status"
-            >
-              <span>{stylistResetNotice}</span>
-            </div>
-          ) : null}
-
           <div className={styles.layout}>
             <div className={styles.mainCol}>
               <header className={styles.stepHeader}>
@@ -1144,17 +982,17 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
                     your preferred option to add it.
                   </p>
                 ) : null}
-                {step === "stylist" ? (
-                  <p className={styles.stepSubcopy}>
-                    Select your preferred stylist or choose Any available
-                    stylist for the quickest appointment match.
-                  </p>
-                ) : null}
                 {step === "datetime" ? (
                   <p className={styles.stepSubcopy}>
                     Pick an open date, then choose a start time. Selecting a time
                     reserves it for {settings.hold_minutes} minutes while you
                     finish booking.
+                  </p>
+                ) : null}
+                {step === "safety" ? (
+                  <p className={styles.stepSubcopy}>
+                    Please let us know about any allergies or sensitivities so we can
+                    prepare the right products for your treatment.
                   </p>
                 ) : null}
               </header>
@@ -1184,55 +1022,6 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
                       disabled={selected.length === 0 || quoteLoading}
                       onClick={handleContinueFromServices}
                     >
-                      {staffList.length > 1
-                        ? "Continue to stylist"
-                        : "Continue to date & time"}
-                    </button>
-                  </div>
-                </>
-              ) : null}
-
-              {step === "stylist" ? (
-                <>
-                  <StepStylist
-                    staffList={staffList}
-                    selectedStaffId={selectedStaffId}
-                    loading={staffLoading}
-                    error={staffError}
-                    onSelectStylist={handleSelectStylist}
-                    onRetry={() => {
-                      if (rpcItems.length > 0) {
-                        setStaffLoading(true);
-                        setStaffError(null);
-                        fetch("/api/booking/staff", {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ items: rpcItems }),
-                        })
-                          .then((r) => r.json())
-                          .then((d: StaffApiResponse & { error?: string }) => {
-                            if (d.staff) setStaffList(d.staff);
-                            else setStaffError(d.error ?? "Failed to load stylists.");
-                          })
-                          .catch(() => setStaffError("Failed to load stylists."))
-                          .finally(() => setStaffLoading(false));
-                      }
-                    }}
-                  />
-                  <div className={styles.stepActions}>
-                    <button
-                      type="button"
-                      className="btn btn-outline-charcoal"
-                      onClick={() => navigateStep("services")}
-                    >
-                      Back to services
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      disabled={staffLoading}
-                      onClick={handleContinueFromStylist}
-                    >
                       Continue to date &amp; time
                     </button>
                   </div>
@@ -1259,13 +1048,13 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
                     onChangeMonth={(nextMonth) => {
                       setVisibleMonth(nextMonth);
                     }}
-                    onRetryDates={() => void fetchDates(rpcItems, visibleMonth, effectiveStaffId)}
+                    onRetryDates={() => void fetchDates(rpcItems, visibleMonth)}
                     onSelectDate={(dateStr) => {
                       setSelectedDate(dateStr);
                       setGlobalMessage(null);
                     }}
                     onRetrySlots={() =>
-                      selectedDate && void fetchSlots(rpcItems, selectedDate, effectiveStaffId)
+                      selectedDate && void fetchSlots(rpcItems, selectedDate)
                     }
                     onSelectSlot={(slotIso) => void handleSelectSlot(slotIso)}
                   />
@@ -1273,11 +1062,9 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
                     <button
                       type="button"
                       className="btn btn-outline-charcoal"
-                      onClick={() =>
-                        navigateStep(staffList.length > 1 ? "stylist" : "services")
-                      }
+                      onClick={() => navigateStep("services")}
                     >
-                      {staffList.length > 1 ? "Back to stylist" : "Back to services"}
+                      Back to services
                     </button>
                     <button
                       type="button"
@@ -1285,45 +1072,23 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
                       disabled={!hold || holdingSlotIso !== null}
                       onClick={handleContinueFromDateTime}
                     >
-                      {requiresSafetyCheck
-                        ? "Continue to safety check"
-                        : "Continue to your details"}
+                      Continue to safety check
                     </button>
                   </div>
                 </>
               ) : null}
 
               {step === "safety" ? (
-                <>
-                  <StepSafety
-                    allergyText={allergyText}
-                    patchTest={patchTest}
-                    safetyConsent={safetyConsent}
-                    errorMessage={safetyError}
-                    onChangeAllergyText={setAllergyText}
-                    onChangePatchTest={setPatchTest}
-                    onChangeSafetyConsent={(checked) => {
-                      setSafetyConsent(checked);
-                      if (checked) setSafetyError(null);
-                    }}
-                  />
-                  <div className={styles.stepActions}>
-                    <button
-                      type="button"
-                      className="btn btn-outline-charcoal"
-                      onClick={() => navigateStep("datetime")}
-                    >
-                      Back to date &amp; time
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={handleContinueFromSafety}
-                    >
-                      Continue to your details
-                    </button>
-                  </div>
-                </>
+                <StepSafety
+                  values={safety}
+                  errorMessage={safetyError}
+                  onChange={(patch) => {
+                    setSafety((prev) => ({ ...prev, ...patch }));
+                    if (patch.confirmedAccurate) setSafetyError(null);
+                  }}
+                  onContinue={handleContinueFromSafety}
+                  onBack={() => navigateStep("datetime")}
+                />
               ) : null}
 
               {step === "details" && hold ? (
@@ -1349,8 +1114,6 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
                   timezone={timezone}
                   durationLabel={activeDurationLabel}
                   totalCents={activeTotalCents}
-                  staffName={hold.staffName}
-                  matchedStylist={selectedStaffId === null}
                   onChange={(patch) => {
                     setDetails((prev) => ({ ...prev, ...patch }));
                     setDetailsErrors((prev) => {
@@ -1358,15 +1121,12 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
                       if ("name" in patch) delete next.name;
                       if ("mobile" in patch) delete next.mobile;
                       if ("email" in patch) delete next.email;
-                      if ("notes" in patch) delete next.notes;
                       if ("acceptedPolicies" in patch) delete next.acceptedPolicies;
                       return next;
                     });
                   }}
                   onSubmit={(e) => void handleConfirmBooking(e)}
-                  onBack={() =>
-                    navigateStep(requiresSafetyCheck ? "safety" : "datetime")
-                  }
+                  onBack={() => navigateStep("safety")}
                 />
               ) : null}
             </div>
@@ -1406,36 +1166,6 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
                     </ul>
 
                     <div className={styles.summaryMeta}>
-                      <div className={styles.summaryRow}>
-                        <span>Stylist</span>
-                        <strong style={{ textAlign: "right" }}>
-                          {hold ? (
-                            <>
-                              With {hold.staffName}
-                              {selectedStaffId === null ? (
-                                <span
-                                  style={{
-                                    display: "block",
-                                    fontSize: "0.8rem",
-                                    fontWeight: 400,
-                                  }}
-                                >
-                                  Matched by availability
-                                </span>
-                              ) : null}
-                            </>
-                          ) : singleQualifiedStaff ? (
-                            `With ${singleQualifiedStaff.name}`
-                          ) : selectedStaffId ? (
-                            `With ${
-                              staffList.find((s) => s.id === selectedStaffId)?.name ??
-                              "Stylist"
-                            }`
-                          ) : (
-                            "Any available stylist"
-                          )}
-                        </strong>
-                      </div>
                       <div className={styles.summaryRow}>
                         <span>Estimated time</span>
                         <strong>
@@ -1509,22 +1239,6 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
                 </button>
               </div>
             ))}
-            <p style={{ fontSize: "0.85rem", opacity: 0.9 }}>
-              Stylist:{" "}
-              {hold ? (
-                `With ${hold.staffName}${
-                  selectedStaffId === null ? " (matched)" : ""
-                }`
-              ) : singleQualifiedStaff ? (
-                `With ${singleQualifiedStaff.name}`
-              ) : selectedStaffId ? (
-                `With ${
-                  staffList.find((s) => s.id === selectedStaffId)?.name ?? "Stylist"
-                }`
-              ) : (
-                "Any available stylist"
-              )}
-            </p>
             {hold ? (
               <p style={{ fontSize: "0.85rem", opacity: 0.9 }}>
                 {formatMelbourneDateTime(hold.startAt, timezone)} (Melbourne
@@ -1574,4 +1288,3 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
     </>
   );
 }
-

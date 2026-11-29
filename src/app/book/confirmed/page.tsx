@@ -27,8 +27,6 @@ interface ConfirmedPageProps {
     id?: string;
     ref?: string;
     token?: string;
-    any?: string;
-    matched?: string;
   }>;
 }
 
@@ -74,7 +72,6 @@ export default async function BookingConfirmedPage({
   }
 
   const { booking } = result;
-  const wasAnyStylist = params.any === "1" || params.matched === "1";
   const dateDisplay = formatMelbourneDateFromIso(booking.startAt, booking.timezone);
   const startTimeDisplay = formatMelbourneTime(booking.startAt, booking.timezone);
   const endTimeDisplay = formatMelbourneTime(booking.endAt, booking.timezone);
@@ -85,9 +82,6 @@ export default async function BookingConfirmedPage({
 
   const calendarDescription = [
     `Booking reference: ${booking.reference}`,
-    `Stylist: With ${booking.staffName}${
-      wasAnyStylist ? " (matched based on availability)" : ""
-    }`,
     `Treatments: ${booking.items
       .map((i) => (i.optionLabel ? `${i.serviceName} (${i.optionLabel})` : i.serviceName))
       .join(", ")}`,
@@ -111,7 +105,6 @@ export default async function BookingConfirmedPage({
             <span className={styles.refCode}>{booking.reference}</span>
           </div>
 
-          {/* Remove this notice once confirmation emails are added in the next phase */}
           <p className={styles.emailNotice}>
             An email confirmation is not sent yet (confirmation emails are
             coming in the next update). Please screenshot this page or save your
@@ -137,55 +130,38 @@ export default async function BookingConfirmedPage({
                 </strong>
               </div>
               <div className={styles.detailRow}>
-                <span>Stylist</span>
-                <div>
-                  <strong>With {booking.staffName}</strong>
-                  {wasAnyStylist ? (
-                    <div
-                      style={{
-                        fontSize: "0.85rem",
-                        opacity: 0.85,
-                        marginTop: "0.2rem",
-                      }}
-                    >
-                      Your stylist was matched based on availability.
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-              <div className={styles.detailRow}>
-                <span>Booked for</span>
-                <span>{booking.guestName}</span>
+                <span>Salon</span>
+                <strong>{SITE_CONFIG.name}</strong>
               </div>
             </div>
 
-            <div>
-              <h3
-                style={{
-                  fontFamily: "var(--font-sans)",
-                  fontSize: "0.9375rem",
-                  fontWeight: 700,
-                  marginBottom: "0.65rem",
-                }}
-              >
-                Treatments
-              </h3>
-              <ul className={styles.detailList}>
-                {booking.items.map((item) => (
-                  <li key={item.id} className={styles.detailRow}>
-                    <span>
-                      {item.serviceName}
-                      {item.optionLabel ? ` (${item.optionLabel})` : ""} ·{" "}
-                      {formatMinutesHuman(item.blockMinutes)}
+            <h3 className={styles.subHeading}>Treatments</h3>
+            <ul className={styles.serviceList}>
+              {booking.items.map((item) => (
+                <li key={item.id} className={styles.serviceItem}>
+                  <div>
+                    <span className={styles.serviceName}>{item.serviceName}</span>
+                    {item.optionLabel ? (
+                      <span className={styles.serviceOption}>
+                        {" "}
+                        &middot; {item.optionLabel}
+                      </span>
+                    ) : null}
+                    <span className={styles.serviceDuration}>
+                      {" "}
+                      ({formatMinutesHuman(item.blockMinutes)})
                     </span>
-                    <strong>{formatAudPrice(item.priceCents)}</strong>
-                  </li>
-                ))}
-                <li className={`${styles.detailRow} ${styles.totalRow}`}>
-                  <span>Total</span>
-                  <span>{formatAudPrice(booking.totalCents)}</span>
+                  </div>
+                  <strong className={styles.servicePrice}>
+                    {formatAudPrice(item.priceCents)}
+                  </strong>
                 </li>
-              </ul>
+              ))}
+            </ul>
+
+            <div className={styles.totalRow}>
+              <span>Estimated total</span>
+              <strong>{formatAudPrice(booking.totalCents)}</strong>
             </div>
 
             <div className={styles.actions}>
@@ -195,59 +171,61 @@ export default async function BookingConfirmedPage({
                 endAtIso={booking.endAt}
                 summary={summaryTitle}
                 description={calendarDescription}
-                location={`${SITE_CONFIG.name}, ${SITE_CONFIG.contact.fullAddress}`}
+                location={SITE_CONFIG.contact.fullAddress}
                 timezone={booking.timezone}
               />
-              <Link href="/book" className="btn btn-outline-charcoal">
-                Book another visit
+              <Link href="/services" className="btn btn-outline-charcoal">
+                Browse more treatments
               </Link>
             </div>
           </div>
 
-          <aside style={{ display: "grid", gap: "1.5rem" }}>
+          <aside className={styles.aside}>
             <div className={styles.card}>
-              <h2 className={styles.cardHeading}>Where to find us</h2>
-              <address className={styles.address}>
-                <strong>{SITE_CONFIG.name}</strong>
-                <span>{SITE_CONFIG.contact.fullAddress} (placeholder)</span>
-                <span>{SITE_CONFIG.contact.landmarkNote}</span>
-              </address>
-              <p>
-                Phone (placeholder):{" "}
+              <h2 className={styles.cardHeading}>Before you arrive</h2>
+              <ul className={styles.tipList}>
+                <li>
+                  <strong>Please arrive on time:</strong> Our schedule runs on
+                  precise appointment blocks so every guest receives dedicated
+                  attention without waiting.
+                </li>
+                <li>
+                  <strong>Clean face &amp; eyes:</strong> For lash and brow
+                  appointments, please arrive without eye makeup or oily creams
+                  around the eyes for best results.
+                </li>
+                <li>
+                  <strong>Payment in salon:</strong> Online payment is coming
+                  in Phase 2B. Payment is collected in the salon at the end of
+                  your visit.
+                </li>
+              </ul>
+            </div>
+
+            <div className={styles.card}>
+              <h2 className={styles.cardHeading}>Need to change or cancel?</h2>
+              <p className={styles.policyCopy}>
+                We appreciate at least 24 hours&apos; notice for cancellations or
+                rescheduling so another guest may take your spot.
+              </p>
+              <p className={styles.policyCopy}>
+                Please call or message {SITE_CONFIG.name} on{" "}
                 <a
                   href={SITE_CONFIG.contact.phoneHref}
                   className={styles.contactLink}
                 >
                   {SITE_CONFIG.contact.phoneDisplay}
-                </a>
+                </a>{" "}
+                quoting reference <strong>{booking.reference}</strong>.
               </p>
-              <p>
-                Email (placeholder):{" "}
-                <a
-                  href={`mailto:${SITE_CONFIG.contact.email}`}
+              <div style={{ marginTop: "1rem" }}>
+                <Link
+                  href="/refund-and-cancellation-policy"
                   className={styles.contactLink}
                 >
-                  {SITE_CONFIG.contact.email}
-                </a>
-              </p>
-            </div>
-
-            <div className={styles.card}>
-              <h2 className={styles.cardHeading}>What to expect</h2>
-              <ul className={styles.expectList}>
-                <li>
-                  Arrive five minutes early to settle in with a warm cup of tea
-                  before we start.
-                </li>
-                <li>
-                  [Placeholder] For lash lifts, tints or extensions, please
-                  arrive with clean, makeup-free eyes where possible.
-                </li>
-                <li>
-                  [Placeholder] Need to move or cancel? Give us a call or email
-                  with your reference ({booking.reference}).
-                </li>
-              </ul>
+                  Read cancellation policy &rarr;
+                </Link>
+              </div>
             </div>
           </aside>
         </div>
@@ -255,4 +233,3 @@ export default async function BookingConfirmedPage({
     </>
   );
 }
-

@@ -2,15 +2,55 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import type { User } from "@supabase/supabase-js";
 import { MAIN_NAV_LINKS, SITE_CONFIG } from "@/config/site";
+import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import styles from "./SiteHeader.module.css";
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const [openForPath, setOpenForPath] = useState<string | null>(null);
   const menuOpen = openForPath === pathname;
+  const [user, setUser] = useState<User | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    try {
+      const supabase = createBrowserSupabaseClient();
+      supabase.auth.getUser().then(({ data }) => {
+        setUser(data.user);
+      });
+
+      const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+        setUser(session?.user ?? null);
+      });
+
+      return () => {
+        authListener.subscription.unsubscribe();
+      };
+    } catch {
+      // Supabase unconfigured or network failure fallback
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    fetch("/api/admin/check")
+      .then((res) => res.json())
+      .then((data) => {
+        if (active) setIsAdmin(Boolean(data.isAdmin));
+      })
+      .catch(() => {
+        if (active) setIsAdmin(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -24,6 +64,25 @@ export function SiteHeader() {
   }, [menuOpen]);
 
   const closeMenu = () => setOpenForPath(null);
+
+  const handleSignOut = async () => {
+    try {
+      const supabase = createBrowserSupabaseClient();
+      await supabase.auth.signOut();
+    } finally {
+      setUser(null);
+      closeMenu();
+      router.push("/");
+      router.refresh();
+    }
+  };
+
+  const displayName = user
+    ? (user.user_metadata?.full_name?.split(" ")[0] ||
+       user.user_metadata?.name?.split(" ")[0] ||
+       user.email?.split("@")[0] ||
+       "Account")
+    : null;
 
   return (
     <header className={styles.header}>
@@ -55,6 +114,49 @@ export function SiteHeader() {
                 </li>
               );
             })}
+            {user ? (
+              <>
+                {user && isAdmin && (
+                  <li>
+                    <Link
+                      href="/admin"
+                      className={styles.navLink}
+                      style={{ color: "#CB6AA5", fontWeight: 600 }}
+                    >
+                      Admin
+                    </Link>
+                  </li>
+                )}
+                <li>
+                  <Link
+                    href="/account"
+                    className={styles.navLink}
+                    aria-current={pathname === "/account" ? "page" : undefined}
+                  >
+                    Hi, {displayName}
+                  </Link>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className={styles.signOutBtn}
+                    onClick={handleSignOut}
+                  >
+                    Sign out
+                  </button>
+                </li>
+              </>
+            ) : (
+              <li>
+                <Link
+                  href="/login"
+                  className={styles.navLink}
+                  aria-current={pathname === "/login" ? "page" : undefined}
+                >
+                  Login
+                </Link>
+              </li>
+            )}
           </ul>
           <Link href="/book" className="btn btn-primary">
             Book now
@@ -101,6 +203,52 @@ export function SiteHeader() {
                   </li>
                 );
               })}
+              {user ? (
+                <>
+                  {user && isAdmin && (
+                    <li>
+                      <Link
+                        href="/admin"
+                        className={styles.mobileLink}
+                        style={{ color: "#CB6AA5", fontWeight: 600 }}
+                        onClick={closeMenu}
+                      >
+                        Admin Portal
+                      </Link>
+                    </li>
+                  )}
+                  <li>
+                    <Link
+                      href="/account"
+                      className={styles.mobileLink}
+                      aria-current={pathname === "/account" ? "page" : undefined}
+                      onClick={closeMenu}
+                    >
+                      My Account ({displayName})
+                    </Link>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      className={styles.mobileSignOutBtn}
+                      onClick={handleSignOut}
+                    >
+                      Sign out
+                    </button>
+                  </li>
+                </>
+              ) : (
+                <li>
+                  <Link
+                    href="/login"
+                    className={styles.mobileLink}
+                    aria-current={pathname === "/login" ? "page" : undefined}
+                    onClick={closeMenu}
+                  >
+                    Login / Sign in
+                  </Link>
+                </li>
+              )}
             </ul>
             <div className={styles.mobileBookWrap}>
               <Link

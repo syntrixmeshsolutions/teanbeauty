@@ -34,17 +34,12 @@ export const quoteRequestSchema = z.object({
   items: bookingItemsSchema,
 });
 
-export const staffRequestSchema = z.object({
-  items: bookingItemsSchema,
-});
-
 export const datesRequestSchema = z.object({
   items: bookingItemsSchema,
   month: z
     .string()
     .regex(/^\d{4}-\d{2}$/, "Month must be in YYYY-MM format.")
     .refine((val) => parseMonthStr(val) !== null, "Invalid month."),
-  staffId: z.string().uuid("Invalid stylist identifier.").nullable().optional(),
 });
 
 export const slotsRequestSchema = z.object({
@@ -53,7 +48,6 @@ export const slotsRequestSchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format.")
     .refine((val) => parseDateStr(val) !== null, "Invalid calendar date."),
-  staffId: z.string().uuid("Invalid stylist identifier.").nullable().optional(),
 });
 
 export const holdRequestSchema = z.object({
@@ -61,7 +55,6 @@ export const holdRequestSchema = z.object({
   startAt: z
     .string()
     .datetime({ offset: true, message: "Invalid appointment start time." }),
-  staffId: z.string().uuid("Invalid stylist identifier.").nullable().optional(),
 });
 
 /**
@@ -124,18 +117,44 @@ export const confirmRequestSchema = z.object({
       .string({ error: MOBILE_ERROR_MESSAGE })
       .regex(/^04\d{8}$/, MOBILE_ERROR_MESSAGE)
   ),
+  // Safety check fields
+  allergies: z.preprocess(
+    preprocessOptionalTrimmed,
+    z.string().max(1000, "Allergy notes must be 1000 characters or fewer.").optional()
+  ),
+  skinConditions: z.preprocess(
+    preprocessOptionalTrimmed,
+    z.string().max(1000, "Skin conditions must be 1000 characters or fewer.").optional()
+  ),
+  pregnancy: z.preprocess(
+    preprocessOptionalTrimmed,
+    z.string().max(50, "Pregnancy notes must be 50 characters or fewer.").optional()
+  ),
+  recentTreatments: z.preprocess(
+    preprocessOptionalTrimmed,
+    z.string().max(1000, "Recent treatments must be 1000 characters or fewer.").optional()
+  ),
+  otherNotes: z.preprocess(
+    preprocessOptionalTrimmed,
+    z.string().max(1000, "Notes must be 1000 characters or fewer.").optional()
+  ),
+  confirmedAccurate: z
+    .boolean({ error: "Please confirm that the information provided is accurate." })
+    .refine((val) => val === true, {
+      message: "Please confirm that the information provided is accurate.",
+    }),
+
+  // Optional legacy fields for backward compatibility
   notes: z.preprocess(
     preprocessOptionalTrimmed,
     z.string().max(1000, "Notes must be 1000 characters or fewer.").optional()
   ),
   allergyNotes: z.preprocess(
     preprocessOptionalTrimmed,
-    z
-      .string()
-      .max(1000, "Allergy notes must be 1000 characters or fewer.")
-      .optional()
+    z.string().max(1000, "Allergy notes must be 1000 characters or fewer.").optional()
   ),
-  safetyConsent: z.boolean().optional().default(false),
+  safetyConsent: z.boolean().optional(),
+
   // Honeypot and formLoadedAt are inspected before Zod validation; ignored here
   tnb_hp_note: z.string().optional(),
   formLoadedAt: z.number().optional(),

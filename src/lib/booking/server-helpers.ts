@@ -8,7 +8,6 @@ import {
 import { getAdminSupabaseClient } from "@/lib/supabase/server";
 import type {
   BookingRpcItem,
-  BookingStaff,
   ConfirmedBookingItemView,
   ConfirmedBookingView,
   SiteSettingsRow,
@@ -28,7 +27,6 @@ interface QuoteRpcRow {
 }
 
 interface SlotRpcRow {
-  staff_id: string;
   slot_start: string;
 }
 
@@ -126,15 +124,11 @@ export async function runBookingQuote(
 export async function fetchAvailableSlotsForDate(
   supabase: SupabaseClient,
   dateStr: string,
-  blockMinutes: number,
-  serviceIds: string[],
-  staffId?: string | null
+  blockMinutes: number
 ): Promise<string[]> {
   const { data, error } = await supabase.rpc("get_available_slots", {
     p_date: dateStr,
     p_block_minutes: blockMinutes,
-    p_staff_id: staffId ?? null,
-    p_service_ids: serviceIds,
   });
 
   if (error) {
@@ -156,9 +150,7 @@ export async function findNextAvailableDate(
   supabase: SupabaseClient,
   afterDateStr: string,
   maxDateStr: string,
-  blockMinutes: number,
-  serviceIds: string[],
-  staffId?: string | null
+  blockMinutes: number
 ): Promise<string | null> {
   const batchSize = 10;
   let cursor = addDaysToDateStr(afterDateStr, 1);
@@ -175,9 +167,7 @@ export async function findNextAvailableDate(
         const slots = await fetchAvailableSlotsForDate(
           supabase,
           dateStr,
-          blockMinutes,
-          serviceIds,
-          staffId
+          blockMinutes
         );
         return slots.length > 0 ? dateStr : null;
       })
@@ -190,52 +180,6 @@ export async function findNextAvailableDate(
   }
 
   return null;
-}
-
-export async function fetchStaffForServices(
-  supabase: SupabaseClient,
-  serviceIds: string[]
-): Promise<BookingStaff[]> {
-  const { data, error } = await supabase.rpc("staff_for_services", {
-    p_service_ids: serviceIds,
-  });
-
-  if (error) {
-    throw error;
-  }
-
-  const rows = (data ?? []) as Array<{
-    id: string;
-    name: string;
-    bio: string | null;
-    photo_url: string | null;
-    sort_order: number;
-  }>;
-
-  return rows.map((r) => ({
-    id: r.id,
-    name: r.name,
-    bio: r.bio,
-    photoUrl: r.photo_url,
-    sortOrder: r.sort_order,
-  }));
-}
-
-export async function getStaffName(
-  supabase: SupabaseClient,
-  staffId: string
-): Promise<string> {
-  const { data, error } = await supabase
-    .from("staff")
-    .select("name")
-    .eq("id", staffId)
-    .maybeSingle();
-
-  if (error || !data) {
-    return "Your Stylist";
-  }
-
-  return data.name;
 }
 
 export async function bookingRequiresSafetyCheck(
@@ -289,7 +233,7 @@ export async function loadConfirmedBooking(params: {
   let query = supabase
     .from("bookings")
     .select(
-      "id, reference, manage_token, staff_id, status, start_at, end_at, guest_name, guest_email, guest_mobile, notes, allergy_notes, safety_consent, total_cents"
+      "id, reference, manage_token, status, start_at, end_at, guest_name, guest_email, guest_mobile, notes, allergy_notes, safety_consent, total_cents"
     )
     .eq("manage_token", params.token)
     .eq("status", "confirmed");
@@ -309,10 +253,6 @@ export async function loadConfirmedBooking(params: {
   if (bookingErr || !bookingRow) {
     return { status: "not_found" };
   }
-
-  const staffName = bookingRow.staff_id
-    ? await getStaffName(supabase, bookingRow.staff_id)
-    : "Your Stylist";
 
   const [settings, itemsRes] = await Promise.all([
     readSiteSettings(supabase),
@@ -369,8 +309,6 @@ export async function loadConfirmedBooking(params: {
       status: bookingRow.status,
       startAt: new Date(bookingRow.start_at).toISOString(),
       endAt: new Date(bookingRow.end_at).toISOString(),
-      staffId: bookingRow.staff_id,
-      staffName,
       guestName: bookingRow.guest_name ?? "",
       guestEmail: bookingRow.guest_email ?? "",
       guestMobile: bookingRow.guest_mobile ?? "",
@@ -383,4 +321,3 @@ export async function loadConfirmedBooking(params: {
     },
   };
 }
-

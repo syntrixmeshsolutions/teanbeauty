@@ -136,5 +136,39 @@
     height: 1px;
     background-color: var(--color-pink);
   }
+
+  .signOutBtn {
+    background: transparent;
+    border: 1px solid var(--border-on-charcoal-strong);
+    color: var(--color-cream);
+    padding: 0.4rem 0.85rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color var(--duration-fast) var(--ease-subtle),
+      color var(--duration-fast) var(--ease-subtle);
+  }
+
+  .signOutBtn:hover {
+    border-color: var(--color-pink);
+    color: var(--color-pink);
+  }
 }
+
+.mobileSignOutBtn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border-on-charcoal);
+  font-size: 1.0625rem;
+  color: var(--color-cream);
+  cursor: pointer;
+  font-family: inherit;
+}
+
 

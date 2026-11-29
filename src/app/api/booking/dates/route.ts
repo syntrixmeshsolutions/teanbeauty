@@ -56,9 +56,7 @@ export async function POST(request: Request) {
         const slots = await fetchAvailableSlotsForDate(
           supabase,
           dateStr,
-          quote.blockMinutes,
-          quote.serviceIds,
-          parsed.data.staffId
+          quote.blockMinutes
         );
         return slots.length > 0 ? dateStr : null;
       })
@@ -78,4 +76,3 @@ export async function POST(request: Request) {
     return jsonDatabaseError(err);
   }
 }
-

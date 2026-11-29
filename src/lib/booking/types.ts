@@ -53,18 +53,6 @@ export interface BookingRpcItem {
   option_id?: string;
 }
 
-export interface BookingStaff {
-  id: string;
-  name: string;
-  bio: string | null;
-  photoUrl: string | null;
-  sortOrder: number;
-}
-
-export interface StaffApiResponse {
-  staff: BookingStaff[];
-}
-
 export interface QuoteApiResponse {
   blockMinutes: number;
   totalCents: number | null;
@@ -92,8 +80,6 @@ export interface HoldApiResponse {
   startAt: string;
   endAt: string;
   totalCents: number | null;
-  staffId: string;
-  staffName: string;
 }
 
 export interface ConfirmApiResponse {
@@ -103,8 +89,6 @@ export interface ConfirmApiResponse {
   startAt: string;
   endAt: string;
   totalCents: number | null;
-  staffId: string;
-  staffName: string;
 }
 
 export interface ConfirmedBookingItemView {
@@ -122,8 +106,6 @@ export interface ConfirmedBookingView {
   status: string;
   startAt: string;
   endAt: string;
-  staffId: string;
-  staffName: string;
   guestName: string;
   guestEmail: string;
   guestMobile: string;
@@ -135,3 +117,11 @@ export interface ConfirmedBookingView {
   items: ConfirmedBookingItemView[];
 }
 
+export interface SafetyCheckAnswers {
+  allergies: string;
+  skinConditions: string;
+  pregnancy: "no" | "yes";
+  recentTreatments: string;
+  otherNotes: string;
+  confirmedAccurate: boolean;
+}
