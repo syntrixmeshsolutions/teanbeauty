@@ -6,6 +6,7 @@ import { OpeningHoursList } from "@/components/OpeningHoursList";
 import { SteamCurl } from "@/components/SteamCurl";
 import { SITE_CONFIG } from "@/config/site";
 import { loadBookingCatalog } from "@/lib/booking/catalog";
+import { loadPublicOpeningHours } from "@/lib/booking/hours";
 import { buildPageMetadata } from "@/lib/seo";
 import styles from "./page.module.css";
 
@@ -28,6 +29,8 @@ export default async function BookPage() {
       </Suspense>
     );
   }
+
+  const openingHoursData = await loadPublicOpeningHours();
 
   const isUnconfigured = catalogResult.status === "unconfigured";
 
@@ -101,7 +104,12 @@ export default async function BookPage() {
             >
               Opening hours
             </h3>
-            <OpeningHoursList surface="charcoal" />
+            <OpeningHoursList
+              surface="charcoal"
+              hours={openingHoursData.hours}
+              timezoneLabel={openingHoursData.timezoneLabel}
+              showPlaceholderNote={!openingHoursData.isLiveFromDb}
+            />
           </div>
         </aside>
       </div>

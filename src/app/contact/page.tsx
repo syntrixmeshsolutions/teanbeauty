@@ -1,18 +1,22 @@
 import { ContactForm } from "@/components/ContactForm";
+import { MelbourneMapCard } from "@/components/MelbourneMapCard";
 import { OpeningHoursList } from "@/components/OpeningHoursList";
-import { PhotoPlaceholder } from "@/components/PhotoPlaceholder";
 import { SITE_CONFIG } from "@/config/site";
+import { loadPublicOpeningHours } from "@/lib/booking/hours";
 import { buildPageMetadata } from "@/lib/seo";
 import styles from "./page.module.css";
+
+export const revalidate = 60;
 
 export const metadata = buildPageMetadata({
   title: "Contact & Location",
   description:
-    "Contact Tea N Beauty in Melbourne. View salon placeholder address, phone, email, opening hours in Melbourne time, and send an enquiry.",
+    "Contact Tea N Beauty in Melbourne. View salon location, phone, email, opening hours in Melbourne time, and send an enquiry.",
   path: "/contact",
 });
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const openingHoursData = await loadPublicOpeningHours();
   return (
     <>
       <section className={styles.hero} aria-labelledby="contact-page-heading">
@@ -37,17 +41,17 @@ export default function ContactPage() {
               </h2>
               <address className={styles.address}>
                 <strong>{SITE_CONFIG.name}</strong>
-                <span>{SITE_CONFIG.contact.fullAddress} (placeholder)</span>
-                <span>{SITE_CONFIG.contact.landmarkNote}</span>
+                <span>Melbourne CBD · VIC 3000</span>
+                <span>Central Melbourne · Exact address shared with booking confirmation</span>
               </address>
               <p>
-                Phone (placeholder):{" "}
+                Phone:{" "}
                 <a href={SITE_CONFIG.contact.phoneHref} className={styles.contactLink}>
                   {SITE_CONFIG.contact.phoneDisplay}
                 </a>
               </p>
               <p>
-                Email (placeholder):{" "}
+                Email:{" "}
                 <a href={`mailto:${SITE_CONFIG.contact.email}`} className={styles.contactLink}>
                   {SITE_CONFIG.contact.email}
                 </a>
@@ -56,16 +60,15 @@ export default function ContactPage() {
 
             <div className={styles.infoCard}>
               <h2 className={styles.cardHeading}>Opening hours</h2>
-              <OpeningHoursList surface="cream" />
+              <OpeningHoursList
+                surface="cream"
+                hours={openingHoursData.hours}
+                timezoneLabel={openingHoursData.timezoneLabel}
+                showPlaceholderNote={!openingHoursData.isLiveFromDb}
+              />
             </div>
 
-            <PhotoPlaceholder
-              tone="cream"
-              ratio="landscape"
-              tag="Map placeholder"
-              label="Location map or street photo here"
-              note="Replace with Google Map embed or salon exterior photo once address is confirmed"
-            />
+            <MelbourneMapCard />
           </div>
 
           <div className={styles.formCol}>

@@ -1,12 +1,14 @@
+import Image from "next/image";
 import Link from "next/link";
+import { MelbourneMapCard } from "@/components/MelbourneMapCard";
 import { OpeningHoursList } from "@/components/OpeningHoursList";
-import { PhotoPlaceholder } from "@/components/PhotoPlaceholder";
 import { SalonFaqAccordion } from "@/components/SalonFaqAccordion";
 import { ServiceDirectory } from "@/components/ServiceDirectory";
 import { SteamCurl } from "@/components/SteamCurl";
 import { TreatmentMatcher } from "@/components/TreatmentMatcher";
 import { SITE_CONFIG } from "@/config/site";
 import { loadBookingCatalog } from "@/lib/booking/catalog";
+import { loadPublicOpeningHours } from "@/lib/booking/hours";
 import { buildLocalBusinessJsonLd, buildPageMetadata } from "@/lib/seo";
 import styles from "./page.module.css";
 
@@ -32,8 +34,11 @@ async function loadDynamicPrices(): Promise<Record<string, number | null>> {
 }
 
 export default async function HomePage() {
-  const jsonLd = buildLocalBusinessJsonLd();
-  const dynamicPrices = await loadDynamicPrices();
+  const [dynamicPrices, openingHoursData] = await Promise.all([
+    loadDynamicPrices(),
+    loadPublicOpeningHours(),
+  ]);
+  const jsonLd = buildLocalBusinessJsonLd(openingHoursData.hours);
 
   return (
     <>
@@ -75,12 +80,17 @@ export default async function HomePage() {
           </div>
 
           <div className={styles.heroMedia}>
-            <PhotoPlaceholder
-              tone="charcoal"
-              ratio="portrait"
-              label="Salon room photo here"
-              note="Portrait · recommended 960 × 1200 px"
-            />
+            <figure className={styles.heroPhotoFrame}>
+              <Image
+                src="/images/salon-treatment-room.jpg"
+                alt="Calm dark-toned interior of Tea N Beauty Melbourne beauty salon"
+                width={1800}
+                height={1201}
+                priority
+                sizes="(min-width: 960px) 42vw, 100vw"
+                className={styles.coverImage}
+              />
+            </figure>
             <aside className={styles.heroSideNote} aria-label="Salon welcome note">
               <p>
                 A cup of tea is offered while you settle in before your
@@ -95,12 +105,16 @@ export default async function HomePage() {
       <section className={styles.aboutSection} aria-labelledby="about-heading">
         <div className={`container ${styles.aboutGrid}`}>
           <div className={styles.aboutMediaCol}>
-            <PhotoPlaceholder
-              tone="cream"
-              ratio="landscape"
-              label="Tea table & reception photo here"
-              note="Landscape · recommended 1200 × 750 px"
-            />
+            <figure className={styles.creamPhotoFrame}>
+              <Image
+                src="/images/salon-welcome-tea.jpg"
+                alt="A freshly brewed warm cup of tea waiting for guests at Tea N Beauty"
+                width={1800}
+                height={1200}
+                sizes="(min-width: 960px) 40vw, 100vw"
+                className={`${styles.coverImage} ${styles.teaPosition}`}
+              />
+            </figure>
           </div>
 
           <div className={styles.aboutCopyCol}>
@@ -135,9 +149,18 @@ export default async function HomePage() {
             </h2>
             <p>
               Every appointment listed below shows the time we allow for your
-              treatment. Prices are marked TBC while final pricing is being
-              confirmed.
+              treatment and live salon pricing.
             </p>
+            <figure className={styles.servicesPhotoFrame}>
+              <Image
+                src="/images/salon-precision-brushes.jpg"
+                alt="Precision brow, lash and beauty brushes prepared at Tea N Beauty"
+                width={1800}
+                height={1200}
+                sizes="(min-width: 960px) 28vw, 100vw"
+                className={styles.coverImage}
+              />
+            </figure>
             <div className={styles.servicesNoteBox}>
               <p>
                 Unsure whether to pick wax or thread, or natural versus classic
@@ -239,31 +262,31 @@ export default async function HomePage() {
             </h2>
             <address className={styles.addressBlock}>
               <strong>{SITE_CONFIG.name}</strong>
-              <span>{SITE_CONFIG.contact.fullAddress} (placeholder)</span>
-              <span>{SITE_CONFIG.contact.landmarkNote}</span>
+              <span>Melbourne CBD · VIC 3000</span>
+              <span>Central Melbourne · Exact address shared with booking confirmation</span>
             </address>
-            <PhotoPlaceholder
-              tone="cream"
-              ratio="wide"
-              label="Shopfront or street view photo here"
-              note="Wide · recommended 1400 × 788 px"
-            />
+            <MelbourneMapCard />
           </div>
 
           <div className={styles.visitRight}>
             <div>
               <h3 className={styles.hoursHeading}>Opening hours</h3>
             </div>
-            <OpeningHoursList surface="cream" />
+            <OpeningHoursList
+              surface="cream"
+              hours={openingHoursData.hours}
+              timezoneLabel={openingHoursData.timezoneLabel}
+              showPlaceholderNote={!openingHoursData.isLiveFromDb}
+            />
             <div className={styles.directContact}>
               <p>
-                Phone (placeholder):{" "}
+                Phone:{" "}
                 <a href={SITE_CONFIG.contact.phoneHref}>
                   {SITE_CONFIG.contact.phoneDisplay}
                 </a>
               </p>
               <p>
-                Email (placeholder):{" "}
+                Email:{" "}
                 <a href={`mailto:${SITE_CONFIG.contact.email}`}>
                   {SITE_CONFIG.contact.email}
                 </a>

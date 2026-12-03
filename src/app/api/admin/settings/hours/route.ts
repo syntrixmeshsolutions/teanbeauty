@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { verifyAdminSession } from "@/lib/admin/auth";
+import {
+  revalidateBookingCatalog,
+  revalidateOpeningHours,
+} from "@/lib/booking/cache";
 
 export async function PUT(request: Request) {
   const auth = await verifyAdminSession();
@@ -46,6 +50,9 @@ export async function PUT(request: Request) {
     .from("business_hours")
     .select("*")
     .order("weekday");
+
+  revalidateOpeningHours();
+  revalidateBookingCatalog();
 
   return NextResponse.json({ success: true, hours: updatedHours });
 }

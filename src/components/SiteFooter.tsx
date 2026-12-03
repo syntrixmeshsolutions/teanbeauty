@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LEGAL_NAV_LINKS, MAIN_NAV_LINKS, SITE_CONFIG } from "@/config/site";
+import { loadPublicOpeningHours } from "@/lib/booking/hours";
 import styles from "./SiteFooter.module.css";
 
-export function SiteFooter() {
+export async function SiteFooter() {
   const year = new Date().getFullYear();
+  const openingHours = await loadPublicOpeningHours();
 
   return (
     <footer className={styles.footer}>
@@ -23,15 +25,12 @@ export function SiteFooter() {
             <p className={styles.tagline}>{SITE_CONFIG.tagline}</p>
 
             <address className={styles.address}>
-              <span>{SITE_CONFIG.contact.fullAddress} (placeholder)</span>
+              <span>Melbourne CBD · VIC 3000</span>
               <a href={SITE_CONFIG.contact.phoneHref}>{SITE_CONFIG.contact.phoneDisplay}</a>
               <a href={`mailto:${SITE_CONFIG.contact.email}`}>{SITE_CONFIG.contact.email}</a>
             </address>
 
-            <p className={styles.timezoneNote}>
-              Tue–Fri 9:30 am – 6:00 pm (Thu until 8:00 pm) · Sat 9:00 am – 4:30 pm ·{" "}
-              {SITE_CONFIG.timezoneLabel} (placeholder hours)
-            </p>
+            <p className={styles.timezoneNote}>{openingHours.summaryText}</p>
           </div>
 
           <nav aria-label="Footer site links">

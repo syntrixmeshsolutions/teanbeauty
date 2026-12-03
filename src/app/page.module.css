@@ -86,10 +86,51 @@
   opacity: 0.86;
 }
 
-.heroMedia {
-  display: grid;
-  gap: 1rem;
-}
+  .heroMedia {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .heroPhotoFrame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-on-charcoal-strong);
+    background-color: var(--color-charcoal-deep);
+  }
+
+  .creamPhotoFrame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-on-cream-strong);
+    background-color: var(--color-cream-dark);
+  }
+
+  .servicesPhotoFrame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-on-cream-strong);
+    background-color: var(--color-cream);
+  }
+
+  .coverImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .teaPosition {
+    object-position: center 62%;
+  }
 
 .heroSideNote {
   padding: 1rem 1.15rem;

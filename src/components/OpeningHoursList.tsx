@@ -1,11 +1,19 @@
-import { SITE_CONFIG } from "@/config/site";
+import { SITE_CONFIG, type OpeningHour } from "@/config/site";
 import styles from "./OpeningHoursList.module.css";
 
 interface OpeningHoursListProps {
   surface?: "cream" | "charcoal";
+  hours?: OpeningHour[];
+  timezoneLabel?: string;
+  showPlaceholderNote?: boolean;
 }
 
-export function OpeningHoursList({ surface = "cream" }: OpeningHoursListProps) {
+export function OpeningHoursList({
+  surface = "cream",
+  hours = SITE_CONFIG.openingHours,
+  timezoneLabel = SITE_CONFIG.timezoneLabel,
+  showPlaceholderNote = false,
+}: OpeningHoursListProps) {
   const rowBorderClass =
     surface === "charcoal" ? styles.rowOnCharcoal : styles.rowOnCream;
   const tzClass =
@@ -14,14 +22,14 @@ export function OpeningHoursList({ surface = "cream" }: OpeningHoursListProps) {
   return (
     <div className={styles.wrap}>
       <div className={styles.timezoneBar}>
-        <span className={tzClass}>All times in {SITE_CONFIG.timezoneLabel}</span>
-        {SITE_CONFIG.hoursIsPlaceholder ? (
-          <span className={styles.placeholderNote}>Placeholder hours — TBC</span>
+        <span className={tzClass}>All times in {timezoneLabel}</span>
+        {showPlaceholderNote ? (
+          <span className={styles.placeholderNote}>Default schedule</span>
         ) : null}
       </div>
 
       <dl className={styles.list}>
-        {SITE_CONFIG.openingHours.map((item) => (
+        {hours.map((item) => (
           <div key={item.day} className={`${styles.row} ${rowBorderClass}`}>
             <dt className={styles.day}>{item.day}</dt>
             <dd className={`${styles.hours} ${item.closed ? styles.closed : ""}`}>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_CONFIG } from "@/config/site";
+import { SITE_CONFIG, type OpeningHour } from "@/config/site";
 
 interface PageMetaOptions {
   title: string;
@@ -48,8 +48,8 @@ export function buildPageMetadata({
   };
 }
 
-export function buildLocalBusinessJsonLd() {
-  const openingHoursSpecification = SITE_CONFIG.openingHours
+export function buildLocalBusinessJsonLd(hours: OpeningHour[] = SITE_CONFIG.openingHours) {
+  const openingHoursSpecification = hours
     .filter((item) => !item.closed && item.opens && item.closes)
     .map((item) => ({
       "@type": "OpeningHoursSpecification",
