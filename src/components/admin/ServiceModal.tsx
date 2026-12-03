@@ -10,7 +10,8 @@ interface ServiceModalProps {
   service: AdminService | null; // null = Add, object = Edit
   categories: ServiceCategory[];
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (savedService: AdminService) => void;
+  onOptionsChange?: (serviceId: string, options: ServiceOption[]) => void;
 }
 
 export function ServiceModal({
@@ -19,6 +20,7 @@ export function ServiceModal({
   categories,
   onClose,
   onSuccess,
+  onOptionsChange,
 }: ServiceModalProps) {
   if (!open) return null;
 
@@ -28,6 +30,7 @@ export function ServiceModal({
       categories={categories}
       onClose={onClose}
       onSuccess={onSuccess}
+      onOptionsChange={onOptionsChange}
     />
   );
 }
@@ -37,11 +40,13 @@ function ServiceModalInner({
   categories,
   onClose,
   onSuccess,
+  onOptionsChange,
 }: {
   service: AdminService | null;
   categories: ServiceCategory[];
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (savedService: AdminService) => void;
+  onOptionsChange?: (serviceId: string, options: ServiceOption[]) => void;
 }) {
   const isEdit = Boolean(service);
 
@@ -126,7 +131,16 @@ function ServiceModalInner({
         return;
       }
 
-      onSuccess();
+      const categoryName =
+        categories.find((c) => c.id === categoryId)?.name ||
+        data.service.category_name ||
+        "General";
+
+      onSuccess({
+        ...data.service,
+        category_name: categoryName,
+        options,
+      });
     } catch (err) {
       console.error(err);
       setErrorMessage("Network error saving service.");
@@ -135,26 +149,28 @@ function ServiceModalInner({
   };
 
   const handleAddOption = async () => {
-    if (!newOptionLabel.trim()) return;
-    if (!service) {
-      alert("Please save the service first before adding options.");
-      return;
-    }
+    if (!newOptionLabel.trim() || !service) return;
+
+    const label = newOptionLabel.trim();
+    const priceAdjustmentCents = Math.round(parseFloat(newOptionPrice || "0") * 100);
+    const durationAdjustmentMin = parseInt(newOptionDuration || "0", 10);
 
     try {
       const res = await fetch(`/api/admin/services/${service.id}/options`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          label: newOptionLabel.trim(),
-          priceAdjustmentCents: Math.round(parseFloat(newOptionPrice || "0") * 100),
-          durationAdjustmentMin: parseInt(newOptionDuration || "0", 10),
+          label,
+          priceAdjustmentCents,
+          durationAdjustmentMin,
         }),
       });
 
       if (res.ok) {
         const data = await res.json();
-        setOptions((prev) => [...prev, data.option]);
+        const nextOptions = [...options, data.option];
+        setOptions(nextOptions);
+        onOptionsChange?.(service.id, nextOptions);
         setNewOptionLabel("");
         setNewOptionPrice("0");
         setNewOptionDuration("0");
@@ -166,15 +182,23 @@ function ServiceModalInner({
 
   const handleDeleteOption = async (optionId: string) => {
     if (!service) return;
+    const prevOptions = options;
+    const nextOptions = options.filter((o) => o.id !== optionId);
+    setOptions(nextOptions);
+    onOptionsChange?.(service.id, nextOptions);
+
     try {
       const res = await fetch(`/api/admin/services/${service.id}/options/${optionId}`, {
         method: "DELETE",
       });
-      if (res.ok) {
-        setOptions((prev) => prev.filter((o) => o.id !== optionId));
+      if (!res.ok) {
+        setOptions(prevOptions);
+        onOptionsChange?.(service.id, prevOptions);
       }
     } catch (err) {
       console.error(err);
+      setOptions(prevOptions);
+      onOptionsChange?.(service.id, prevOptions);
     }
   };
 

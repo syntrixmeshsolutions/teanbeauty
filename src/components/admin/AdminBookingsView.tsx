@@ -38,6 +38,14 @@ export function AdminBookingsView({
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [editingBooking, setEditingBooking] = useState<AdminBooking | null>(null);
   const [deletingBooking, setDeletingBooking] = useState<AdminBooking | null>(null);
+  const [actionBanner, setActionBanner] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  const showBanner = (type: "success" | "error", text: string) => {
+    setActionBanner({ type, text });
+    window.setTimeout(() => {
+      setActionBanner((prev) => (prev?.text === text ? null : prev));
+    }, 4000);
+  };
 
   // Quick date pill setters
   const applyQuickDate = (type: "today" | "week" | "month" | "all") => {
@@ -112,6 +120,7 @@ export function AdminBookingsView({
     setCreateModalOpen(false);
     setBookings((prev) => [newBooking, ...prev]);
     setSelectedDrawerBooking(newBooking);
+    showBanner("success", `Booking ${newBooking.reference} created.`);
   };
 
   const handleEditSuccess = (updatedBooking: AdminBooking) => {
@@ -122,32 +131,84 @@ export function AdminBookingsView({
     if (selectedDrawerBooking?.id === updatedBooking.id) {
       setSelectedDrawerBooking(updatedBooking);
     }
+    showBanner("success", `Booking ${updatedBooking.reference} updated.`);
   };
 
-  const handleDeleteSuccess = (deletedId: string) => {
+  const handleConfirmDelete = async (target: AdminBooking) => {
+    const previousBookings = bookings;
     setDeletingBooking(null);
-    if (selectedDrawerBooking?.id === deletedId) {
+    if (selectedDrawerBooking?.id === target.id) {
       setSelectedDrawerBooking(null);
     }
-    setBookings((prev) => prev.filter((b) => b.id !== deletedId));
+
+    // Optimistic removal for instant UI response
+    setBookings((prev) => prev.filter((b) => b.id !== target.id));
+    showBanner("success", `Booking ${target.reference} permanently deleted.`);
+
+    try {
+      const res = await fetch(`/api/admin/bookings/${target.id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setBookings(previousBookings);
+        showBanner("error", data.error || `Failed to delete booking ${target.reference}.`);
+      }
+    } catch {
+      setBookings(previousBookings);
+      showBanner("error", `Network error while deleting booking ${target.reference}.`);
+    }
   };
 
   const handleCancelBooking = async (booking: AdminBooking) => {
     if (!confirm(`Cancel booking ${booking.reference} for ${booking.guest_name || "customer"}?`)) {
       return;
     }
+
+    const previousBookings = bookings;
+    const optimisticUpdated: AdminBooking = {
+      ...booking,
+      status: "cancelled",
+      cancel_reason: "cancelled_by_admin",
+    };
+
+    // Optimistic status change for instant UI response
+    setBookings((prev) =>
+      prev.map((b) => (b.id === booking.id ? optimisticUpdated : b))
+    );
+    if (selectedDrawerBooking?.id === booking.id) {
+      setSelectedDrawerBooking(optimisticUpdated);
+    }
+    showBanner("success", `Booking ${booking.reference} cancelled.`);
+
     try {
       const res = await fetch(`/api/admin/bookings/${booking.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: "cancelled", cancelReason: "cancelled_by_admin" }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        handleEditSuccess(data.booking);
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setBookings(previousBookings);
+        if (selectedDrawerBooking?.id === booking.id) {
+          setSelectedDrawerBooking(booking);
+        }
+        showBanner("error", data.error || `Failed to cancel booking ${booking.reference}.`);
+        return;
       }
-    } catch (err) {
-      console.error("Error cancelling booking:", err);
+      const data = await res.json();
+      setBookings((prev) =>
+        prev.map((b) => (b.id === booking.id ? data.booking : b))
+      );
+      if (selectedDrawerBooking?.id === booking.id) {
+        setSelectedDrawerBooking(data.booking);
+      }
+    } catch {
+      setBookings(previousBookings);
+      if (selectedDrawerBooking?.id === booking.id) {
+        setSelectedDrawerBooking(booking);
+      }
+      showBanner("error", `Network error cancelling booking ${booking.reference}.`);
     }
   };
 
@@ -170,6 +231,15 @@ export function AdminBookingsView({
           <span>New Booking</span>
         </button>
       </div>
+
+      {actionBanner && (
+        <div
+          className={actionBanner.type === "error" ? styles.noticeError : styles.noticeSuccess}
+          role="status"
+        >
+          {actionBanner.text}
+        </div>
+      )}
 
       {/* Filter Card */}
       <div className={styles.filterCard}>
@@ -384,7 +454,7 @@ export function AdminBookingsView({
         open={Boolean(deletingBooking)}
         booking={deletingBooking}
         onClose={() => setDeletingBooking(null)}
-        onSuccess={handleDeleteSuccess}
+        onConfirmDelete={handleConfirmDelete}
       />
     </div>
   );

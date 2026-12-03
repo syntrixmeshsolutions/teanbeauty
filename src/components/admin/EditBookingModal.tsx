@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { formatPriceAud } from "@/lib/melbourne-time";
+import { wallClockToUtcMs } from "@/lib/booking/availability";
+import { DEFAULT_TIMEZONE, formatPriceAud } from "@/lib/melbourne-time";
 import type { AdminBooking, AdminService, BookingStatus } from "@/lib/admin/types";
 import styles from "./BookingModals.module.css";
 
@@ -108,8 +109,8 @@ function EditBookingModalInner({
     setErrorMessage(null);
 
     try {
-      const melbourneIsoString = `${dateStr}T${timeStr}:00+11:00`;
-      const startAt = new Date(melbourneIsoString).toISOString();
+      const startMs = wallClockToUtcMs(dateStr, timeStr, DEFAULT_TIMEZONE);
+      const startAt = new Date(startMs).toISOString();
       const parsedDollars = parseFloat(totalDollars);
       const totalCents = isNaN(parsedDollars)
         ? booking.total_cents

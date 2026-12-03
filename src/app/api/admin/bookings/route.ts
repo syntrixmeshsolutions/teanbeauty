@@ -161,36 +161,33 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "At least one service must be selected" }, { status: 400 });
   }
 
-  // 1. Fetch service details to compute duration and price
+  // 1. Fetch service details, options, and settings IN PARALLEL
   const serviceIds = items.map((it: { serviceId: string }) => it.serviceId);
-  const { data: dbServices, error: svcsErr } = await adminClient
-    .from("services")
-    .select("id, name, block_minutes, price_cents")
-    .in("id", serviceIds);
-
-  if (svcsErr || !dbServices) {
-    return NextResponse.json({ error: "Failed to validate services" }, { status: 400 });
-  }
-
-  const serviceMap = new Map(dbServices.map((s) => [s.id, s]));
-
-  // Also fetch any service options
   const optionIds = items
     .map((it: { optionId?: string }) => it.optionId)
     .filter(Boolean) as string[];
 
-  let optionMap = new Map<string, { label: string; price_adjustment_cents: number; duration_adjustment_min: number }>();
-  if (optionIds.length > 0) {
-    const { data: dbOptions } = await adminClient
-      .from("service_options")
-      .select("id, label, price_adjustment_cents, duration_adjustment_min")
-      .in("id", optionIds);
-    if (dbOptions) {
-      optionMap = new Map(dbOptions.map((o) => [o.id, o]));
-    }
+  const [servicesRes, optionsRes, settings] = await Promise.all([
+    adminClient
+      .from("services")
+      .select("id, name, block_minutes, price_cents")
+      .in("id", serviceIds),
+    optionIds.length > 0
+      ? adminClient
+          .from("service_options")
+          .select("id, label, price_adjustment_cents, duration_adjustment_min")
+          .in("id", optionIds)
+      : Promise.resolve({ data: [] }),
+    readSiteSettings(adminClient),
+  ]);
+
+  const dbServices = servicesRes.data;
+  if (servicesRes.error || !dbServices) {
+    return NextResponse.json({ error: "Failed to validate services" }, { status: 400 });
   }
 
-  const settings = await readSiteSettings(adminClient);
+  const serviceMap = new Map(dbServices.map((s) => [s.id, s]));
+  const optionMap = new Map((optionsRes.data ?? []).map((o) => [o.id, o]));
 
   let totalBlockMinutes = 0;
   let totalPriceCents = 0;
@@ -229,16 +226,25 @@ export async function POST(request: Request) {
   const endIso = endDate.toISOString();
   const blockedUntilIso = blockedUntil.toISOString();
 
-  // 2. Check for slot clash if not overridden
+  // 2. Check for slot clashes in parallel if not overridden
   if (!adminOverride) {
-    // Check overlapping bookings
-    const { data: overlappingBookings } = await adminClient
-      .from("bookings")
-      .select("id, reference, guest_name, start_at, blocked_until, status")
-      .in("status", ["held", "confirmed"])
-      .lt("start_at", blockedUntilIso)
-      .gt("blocked_until", startIso);
+    const [bookingsClashRes, timeOffClashRes] = await Promise.all([
+      adminClient
+        .from("bookings")
+        .select("id, reference, guest_name")
+        .in("status", ["held", "confirmed"])
+        .lt("start_at", blockedUntilIso)
+        .gt("blocked_until", startIso)
+        .limit(1),
+      adminClient
+        .from("time_off")
+        .select("id, reason")
+        .lt("start_at", endIso)
+        .gt("end_at", startIso)
+        .limit(1),
+    ]);
 
+    const overlappingBookings = bookingsClashRes.data;
     if (overlappingBookings && overlappingBookings.length > 0) {
       const clash = overlappingBookings[0];
       return NextResponse.json(
@@ -250,13 +256,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Check time off
-    const { data: overlappingTimeOff } = await adminClient
-      .from("time_off")
-      .select("id, reason, start_at, end_at")
-      .lt("start_at", endIso)
-      .gt("end_at", startIso);
-
+    const overlappingTimeOff = timeOffClashRes.data;
     if (overlappingTimeOff && overlappingTimeOff.length > 0) {
       return NextResponse.json(
         {
@@ -300,49 +300,42 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Failed to create booking" }, { status: 500 });
   }
 
-  // 4. Insert booking items
+  // 4. Insert booking items and optional safety checks in parallel
   const itemsToInsert = processedItems.map((p) => ({
     ...p,
     booking_id: booking.id,
   }));
 
-  const { data: createdItems, error: itemsErr } = await adminClient
-    .from("booking_items")
-    .insert(itemsToInsert)
-    .select();
+  const [itemsRes, safetyRes] = await Promise.all([
+    adminClient.from("booking_items").insert(itemsToInsert).select(),
+    safetyCheck
+      ? adminClient
+          .from("booking_safety_checks")
+          .insert({
+            booking_id: booking.id,
+            allergies: safetyCheck.allergies?.trim() || null,
+            skin_conditions: safetyCheck.skinConditions?.trim() || null,
+            pregnancy: safetyCheck.pregnancy?.trim() || null,
+            recent_treatments: safetyCheck.recentTreatments?.trim() || null,
+            other_notes: safetyCheck.otherNotes?.trim() || null,
+            confirmed_accurate: safetyCheck.confirmedAccurate !== false,
+          })
+          .select()
+          .single()
+      : Promise.resolve({ data: null, error: null }),
+  ]);
 
-  if (itemsErr) {
-    console.error("Error inserting booking items:", itemsErr);
+  if (itemsRes.error) {
+    console.error("Error inserting booking items:", itemsRes.error);
   }
-
-  // 5. Insert safety checks if provided
-  let createdSafetyCheck: AdminSafetyCheck | null = null;
-  if (safetyCheck) {
-    const { data: scData, error: scErr } = await adminClient
-      .from("booking_safety_checks")
-      .insert({
-        booking_id: booking.id,
-        allergies: safetyCheck.allergies?.trim() || null,
-        skin_conditions: safetyCheck.skinConditions?.trim() || null,
-        pregnancy: safetyCheck.pregnancy?.trim() || null,
-        recent_treatments: safetyCheck.recentTreatments?.trim() || null,
-        other_notes: safetyCheck.otherNotes?.trim() || null,
-        confirmed_accurate: safetyCheck.confirmedAccurate !== false,
-      })
-      .select()
-      .single();
-
-    if (scErr) {
-      console.error("Error inserting safety check:", scErr);
-    } else {
-      createdSafetyCheck = scData as AdminSafetyCheck;
-    }
+  if (safetyRes.error) {
+    console.error("Error inserting safety check:", safetyRes.error);
   }
 
   const fullBooking: AdminBooking = {
     ...booking,
-    items: (createdItems ?? []) as AdminBookingItem[],
-    safety_check: createdSafetyCheck,
+    items: (itemsRes.data ?? []) as AdminBookingItem[],
+    safety_check: (safetyRes.data ?? null) as AdminSafetyCheck | null,
   };
 
   return NextResponse.json({ booking: fullBooking }, { status: 201 });

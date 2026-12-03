@@ -144,16 +144,20 @@ export function AdminSettingsView({
 
   // Delete Closure
   const handleDeleteClosure = async (id: string) => {
+    const previousList = timeOffList;
+    setTimeOffList((prev) => prev.filter((t) => t.id !== id));
+    showNotice("Scheduled closure removed.");
+
     try {
       const res = await fetch(`/api/admin/settings/time-off/${id}`, {
         method: "DELETE",
       });
-      if (res.ok) {
-        setTimeOffList((prev) => prev.filter((t) => t.id !== id));
-        showNotice("Scheduled closure removed.");
+      if (!res.ok) {
+        setTimeOffList(previousList);
       }
     } catch (err) {
       console.error(err);
+      setTimeOffList(previousList);
     }
   };
 

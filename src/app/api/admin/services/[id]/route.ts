@@ -35,16 +35,28 @@ export async function PATCH(
     .from("services")
     .update(updates)
     .eq("id", serviceId)
-    .select()
+    .select("*, service_categories(name), service_options(*)")
     .single();
 
-  if (updateErr) {
+  if (updateErr || !updatedService) {
     console.error("Error updating service:", updateErr);
     return NextResponse.json({ error: "Failed to update service" }, { status: 400 });
   }
 
+  const catRel = updatedService.service_categories as { name?: string } | { name?: string }[] | null;
+  const catName = Array.isArray(catRel) ? catRel[0]?.name : catRel?.name;
+  const optionsList = Array.isArray(updatedService.service_options)
+    ? updatedService.service_options
+    : [];
+
   revalidateBookingCatalog();
-  return NextResponse.json({ service: updatedService });
+  return NextResponse.json({
+    service: {
+      ...updatedService,
+      category_name: catName || "General",
+      options: optionsList,
+    },
+  });
 }
 
 export async function DELETE(

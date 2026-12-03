@@ -15,34 +15,32 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Invalid hours payload" }, { status: 400 });
   }
 
+  const closedWeekdays: number[] = [];
+  const openRows: Array<{ weekday: number; open_time: string; close_time: string }> = [];
+
   for (const h of hours) {
     const weekday = Number(h.weekday);
     if (weekday < 1 || weekday > 7) continue;
 
     if (!h.isOpen) {
-      // Day is closed: remove row from business_hours
-      await adminClient.from("business_hours").delete().eq("weekday", weekday);
+      closedWeekdays.push(weekday);
     } else {
-      const openTime = h.openTime || "10:00";
-      const closeTime = h.closeTime || "18:00";
-
-      // Upsert into business_hours
-      const { error: upsertErr } = await adminClient
-        .from("business_hours")
-        .upsert(
-          {
-            weekday,
-            open_time: openTime,
-            close_time: closeTime,
-          },
-          { onConflict: "weekday" }
-        );
-
-      if (upsertErr) {
-        console.error(`Error saving business hours for weekday ${weekday}:`, upsertErr);
-      }
+      openRows.push({
+        weekday,
+        open_time: h.openTime || "10:00",
+        close_time: h.closeTime || "18:00",
+      });
     }
   }
+
+  await Promise.all([
+    closedWeekdays.length > 0
+      ? adminClient.from("business_hours").delete().in("weekday", closedWeekdays)
+      : Promise.resolve(),
+    openRows.length > 0
+      ? adminClient.from("business_hours").upsert(openRows, { onConflict: "weekday" })
+      : Promise.resolve(),
+  ]);
 
   const { data: updatedHours } = await adminClient
     .from("business_hours")

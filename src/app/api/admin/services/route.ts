@@ -112,6 +112,21 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Failed to create service. Slug might already exist." }, { status: 400 });
   }
 
+  const { data: catRow } = await adminClient
+    .from("service_categories")
+    .select("name")
+    .eq("id", catId)
+    .maybeSingle();
+
   revalidateBookingCatalog();
-  return NextResponse.json({ service: { ...newService, options: [] } }, { status: 201 });
+  return NextResponse.json(
+    {
+      service: {
+        ...newService,
+        category_name: catRow?.name || "General",
+        options: [],
+      },
+    },
+    { status: 201 }
+  );
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { formatPriceAud } from "@/lib/melbourne-time";
+import { wallClockToUtcMs } from "@/lib/booking/availability";
+import { DEFAULT_TIMEZONE, formatPriceAud, getTodayDateStr } from "@/lib/melbourne-time";
 import type { AdminBooking, AdminService } from "@/lib/admin/types";
 import styles from "./BookingModals.module.css";
 
@@ -18,15 +19,32 @@ export function CreateBookingModal({
   onClose,
   onSuccess,
 }: CreateBookingModalProps) {
+  if (!open) return null;
+
+  return (
+    <CreateBookingModalInner
+      services={services}
+      onClose={onClose}
+      onSuccess={onSuccess}
+    />
+  );
+}
+
+function CreateBookingModalInner({
+  services,
+  onClose,
+  onSuccess,
+}: {
+  services: AdminService[];
+  onClose: () => void;
+  onSuccess: (booking: AdminBooking) => void;
+}) {
   const [customerName, setCustomerName] = useState("");
   const [customerMobile, setCustomerMobile] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [notes, setNotes] = useState("");
 
-  const [dateStr, setDateStr] = useState(() => {
-    const now = new Date();
-    return now.toISOString().slice(0, 10);
-  });
+  const [dateStr, setDateStr] = useState(() => getTodayDateStr(DEFAULT_TIMEZONE));
   const [timeStr, setTimeStr] = useState("10:00");
 
   const [selectedServiceId, setSelectedServiceId] = useState(
@@ -44,8 +62,6 @@ export function CreateBookingModal({
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  if (!open) return null;
 
   const currentService = services.find((s) => s.id === selectedServiceId) || services[0];
   const currentOptions = currentService?.options || [];
@@ -71,16 +87,15 @@ export function CreateBookingModal({
     setErrorMessage(null);
 
     try {
-      // Build ISO UTC from Melbourne date & time
-      // Melbourne is UTC+11 (AEDT) in summer or UTC+10 (AEST)
-      const melbourneIsoString = `${dateStr}T${timeStr}:00+11:00`;
+      const startMs = wallClockToUtcMs(dateStr, timeStr, DEFAULT_TIMEZONE);
+      const startAtIso = new Date(startMs).toISOString();
 
       const payload = {
         customerName: customerName.trim(),
         customerMobile: customerMobile.trim() || null,
         customerEmail: customerEmail.trim() || null,
         notes: notes.trim() || null,
-        startAt: new Date(melbourneIsoString).toISOString(),
+        startAt: startAtIso,
         items: [
           {
             serviceId: currentService.id,
@@ -114,6 +129,7 @@ export function CreateBookingModal({
         return;
       }
 
+      setSubmitting(false);
       onSuccess(data.booking);
     } catch (err) {
       console.error(err);

@@ -55,17 +55,31 @@ export function AdminServicesView({
       return;
     }
 
+    const previousServices = services;
+    // Optimistically remove until server clarifies whether soft-deactivated or hard-deleted
+    setServices((prev) => prev.filter((s) => s.id !== service.id));
+
     try {
       const res = await fetch(`/api/admin/services/${service.id}`, {
         method: "DELETE",
       });
+      if (!res.ok) {
+        setServices(previousServices);
+        return;
+      }
       const data = await res.json();
       if (data.deactivated) {
+        // Restore service in deactivated state
+        setServices(
+          previousServices.map((s) =>
+            s.id === service.id ? { ...s, is_active: false } : s
+          )
+        );
         alert(data.message);
       }
-      fetchServices();
     } catch (err) {
       console.error("Error deleting service:", err);
+      setServices(previousServices);
     }
   };
 
@@ -162,9 +176,20 @@ export function AdminServicesView({
         service={selectedService}
         categories={categories}
         onClose={() => setModalOpen(false)}
-        onSuccess={() => {
+        onOptionsChange={(serviceId, updatedOptions) => {
+          setServices((prev) =>
+            prev.map((s) => (s.id === serviceId ? { ...s, options: updatedOptions } : s))
+          );
+        }}
+        onSuccess={(savedService) => {
           setModalOpen(false);
-          fetchServices();
+          setServices((prev) => {
+            const exists = prev.some((s) => s.id === savedService.id);
+            if (exists) {
+              return prev.map((s) => (s.id === savedService.id ? savedService : s));
+            }
+            return [...prev, savedService];
+          });
         }}
       />
     </div>
