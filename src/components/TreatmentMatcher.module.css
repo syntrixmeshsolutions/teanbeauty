@@ -1,0 +1,196 @@
+.section {
+  background-color: var(--color-cream-light);
+  color: var(--color-charcoal);
+  padding-block: clamp(3.25rem, 6.5vw, 5.5rem);
+  border-bottom: 1px solid var(--border-on-cream);
+}
+
+.layout {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.header {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 44rem;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-pink-ink);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 1.5rem;
+  height: 1px;
+  background-color: var(--color-pink-deep);
+}
+
+.heading {
+  font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+}
+
+.lead {
+  font-size: 1rem;
+  opacity: 0.86;
+}
+
+.controlsBox {
+  background-color: var(--color-cream);
+  border: 1px solid var(--border-on-cream);
+  border-radius: var(--radius-sm);
+  padding: clamp(1.15rem, 2.5vw, 1.75rem);
+  display: grid;
+  gap: 1.25rem;
+}
+
+.controlGroup {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.controlLabel {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-charcoal);
+}
+
+.pillRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pill {
+  min-height: 2.45rem;
+  padding: 0.4rem 0.95rem;
+  background-color: var(--color-cream-light);
+  color: var(--color-charcoal);
+  border: 1px solid var(--border-on-cream-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-subtle),
+    color var(--duration-fast) var(--ease-subtle),
+    border-color var(--duration-fast) var(--ease-subtle);
+}
+
+.pill:hover {
+  border-color: var(--color-pink-deep);
+}
+
+.pillActive {
+  background-color: var(--color-charcoal);
+  border-color: var(--color-charcoal);
+  color: var(--color-cream);
+}
+
+.pillActive:hover {
+  background-color: var(--color-charcoal-deep);
+  border-color: var(--color-charcoal-deep);
+}
+
+.resultsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 680px) {
+  .resultsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .resultsGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.card {
+  background-color: var(--color-cream);
+  border: 1px solid var(--border-on-cream);
+  border-top: 2px solid var(--color-pink-deep);
+  border-radius: var(--radius-sm);
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cardCategory {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-pink-ink);
+  margin-bottom: 0.25rem;
+}
+
+.cardTitle {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.cardNote {
+  font-size: 0.9rem;
+  opacity: 0.85;
+  margin-top: 0.45rem;
+  line-height: 1.5;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-on-cream);
+}
+
+.cardMeta {
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bookBtn {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-pink-ink);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
+  white-space: nowrap;
+}
+
+.bookBtn:hover {
+  color: var(--color-charcoal);
+}
+
+.emptyCard {
+  background-color: var(--color-cream);
+  border: 1px dashed var(--border-on-cream-strong);
+  border-radius: var(--radius-sm);
+  padding: 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}

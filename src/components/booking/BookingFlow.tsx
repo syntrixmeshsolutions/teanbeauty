@@ -171,26 +171,42 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
   const submittingRef = useRef(false);
   const detailsOpenedAtRef = useRef<number>(0);
 
-  // If customer is logged in, prefill their name and email
+  // If customer is logged in, prefill their name, email, and saved mobile
   useEffect(() => {
     try {
       const supabase = createBrowserSupabaseClient();
       supabase.auth.getUser().then(({ data }) => {
         const u = data.user;
-        if (u) {
-          const fullName =
-            (u.user_metadata?.full_name as string | undefined) ||
-            (u.user_metadata?.name as string | undefined) ||
-            [u.user_metadata?.first_name, u.user_metadata?.last_name]
-              .filter(Boolean)
-              .join(" ");
+        if (!u) return;
 
-          setDetails((prev) => ({
-            ...prev,
-            name: prev.name ? prev.name : fullName || "",
-            email: prev.email ? prev.email : u.email || "",
-          }));
-        }
+        const fullName =
+          (u.user_metadata?.full_name as string | undefined) ||
+          (u.user_metadata?.name as string | undefined) ||
+          [u.user_metadata?.first_name, u.user_metadata?.last_name]
+            .filter(Boolean)
+            .join(" ");
+
+        setDetails((prev) => ({
+          ...prev,
+          name: prev.name ? prev.name : fullName || "",
+          email: prev.email ? prev.email : u.email || "",
+        }));
+
+        fetch("/api/account/profile")
+          .then((res) => (res.ok ? res.json() : null))
+          .then((profileData) => {
+            const p = profileData?.profile;
+            if (!p) return;
+            const profileName = [p.firstName, p.lastName].filter(Boolean).join(" ").trim();
+            setDetails((prev) => ({
+              ...prev,
+              name: prev.name || profileName || "",
+              mobile: prev.mobile || p.mobile || "",
+            }));
+          })
+          .catch(() => {
+            // Optional mobile prefill fallback
+          });
       });
     } catch {
       // Ignore if supabase not configured

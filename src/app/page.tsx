@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { OpeningHoursList } from "@/components/OpeningHoursList";
 import { PhotoPlaceholder } from "@/components/PhotoPlaceholder";
+import { SalonFaqAccordion } from "@/components/SalonFaqAccordion";
 import { ServiceDirectory } from "@/components/ServiceDirectory";
 import { SteamCurl } from "@/components/SteamCurl";
+import { TreatmentMatcher } from "@/components/TreatmentMatcher";
 import { SITE_CONFIG } from "@/config/site";
+import { loadBookingCatalog } from "@/lib/booking/catalog";
 import { buildLocalBusinessJsonLd, buildPageMetadata } from "@/lib/seo";
 import styles from "./page.module.css";
+
+export const revalidate = 60;
 
 export const metadata = buildPageMetadata({
   title: `${SITE_CONFIG.name} — Melbourne Beauty Salon`,
@@ -14,8 +19,21 @@ export const metadata = buildPageMetadata({
   path: "/",
 });
 
-export default function HomePage() {
+async function loadDynamicPrices(): Promise<Record<string, number | null>> {
+  const result = await loadBookingCatalog();
+  if (result.status !== "ready") return {};
+  const map: Record<string, number | null> = {};
+  for (const cat of result.data.categories) {
+    for (const svc of cat.services) {
+      map[svc.slug] = svc.priceCents;
+    }
+  }
+  return map;
+}
+
+export default async function HomePage() {
   const jsonLd = buildLocalBusinessJsonLd();
+  const dynamicPrices = await loadDynamicPrices();
 
   return (
     <>
@@ -137,10 +155,13 @@ export default function HomePage() {
           </div>
 
           <div>
-            <ServiceDirectory variant="overview" />
+            <ServiceDirectory variant="overview" prices={dynamicPrices} />
           </div>
         </div>
       </section>
+
+      {/* 3B. Interactive treatment matcher */}
+      <TreatmentMatcher prices={dynamicPrices} />
 
       {/* 4. How booking works */}
       <section className={styles.bookingSection} aria-labelledby="booking-heading">
@@ -193,17 +214,20 @@ export default function HomePage() {
                 03
               </span>
               <div>
-                <h3 className={styles.stepTitle}>Confirm as a guest</h3>
+                <h3 className={styles.stepTitle}>Confirm &amp; add to calendar</h3>
                 <p className={styles.stepBody}>
-                  Confirm your booking straight away and add it to your
-                  calendar. Customer accounts for managing visits online are
-                  coming soon.
+                  Book straight away as a guest or sign in with Google to track
+                  visits, reschedule online, and add bookings directly to your
+                  iPhone or Google Calendar.
                 </p>
               </div>
             </li>
           </ol>
         </div>
       </section>
+
+      {/* 4B. Salon FAQ & pre-visit guide */}
+      <SalonFaqAccordion />
 
       {/* 5. Location & opening hours */}
       <section className={styles.visitSection} aria-labelledby="visit-heading">

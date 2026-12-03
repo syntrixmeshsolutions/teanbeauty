@@ -1,15 +1,21 @@
 .section {
-  padding-block: 3.5rem 6rem;
+  padding-block: 2.5rem 5.5rem;
   background-color: var(--color-cream);
   min-height: calc(100vh - 180px);
+}
+
+@media (min-width: 768px) {
+  .section {
+    padding-block: 3.5rem 6rem;
+  }
 }
 
 .topBar {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  margin-bottom: 2.5rem;
-  padding-bottom: 2rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1.75rem;
   border-bottom: 1px solid var(--border-on-cream);
 }
 
@@ -22,20 +28,21 @@
 }
 
 .welcomeEyebrow {
+  display: block;
   font-family: var(--font-sans);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-pink-deep);
+  color: var(--color-pink-ink);
   margin-bottom: 0.35rem;
 }
 
 .welcomeHeading {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: clamp(1.85rem, 3.5vw, 2.5rem);
-  font-weight: 500;
-  line-height: 1.2;
+  font-weight: 400;
+  line-height: 1.15;
   color: var(--color-charcoal);
   margin-bottom: 0.25rem;
 }
@@ -49,32 +56,158 @@
 .topActions {
   display: flex;
   align-items: center;
+  gap: 0.85rem;
+}
+
+.bookMainBtn {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .bookMainBtn {
+    width: auto;
+  }
+}
+
+/* Salon Sanctuary Summary & Tea Ritual Strip */
+.ritualGrid {
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+@media (min-width: 768px) {
+  .ritualGrid {
+    grid-template-columns: 1.2fr 1.5fr 1fr;
+    gap: 1.25rem;
+  }
+}
+
+.ritualCard {
+  background-color: var(--color-cream-light);
+  border: 1px solid var(--border-on-cream);
+  border-radius: var(--radius-sm);
+  padding: 1.2rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+
+.ritualCardDark {
+  background-color: var(--color-charcoal);
+  color: var(--color-cream);
+  border: 1px solid var(--border-on-charcoal);
+  border-left: 3px solid var(--color-pink);
+}
+
+.ritualLabel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-pink-ink);
+}
+
+.ritualCardDark .ritualLabel {
+  color: var(--color-pink);
+}
+
+.ritualValue {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+
+.ritualSub {
+  font-size: 0.85rem;
+  opacity: 0.82;
+}
+
+.teaStampsRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0.15rem;
+}
+
+.teaCup {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-on-charcoal-strong);
+  background-color: var(--color-charcoal-deep);
+  color: rgba(234, 232, 217, 0.35);
+}
+
+.teaCupFilled {
+  background-color: var(--color-pink-deep);
+  border-color: var(--color-pink);
+  color: var(--color-cream-light);
+}
+
+/* Action notice */
+.noticeBanner {
+  padding: 0.85rem 1.15rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.9375rem;
+}
+
+.noticeSuccess {
+  background-color: #dcfce7;
+  border: 1px solid #86efac;
+  color: #166534;
+}
+
+.noticeError {
+  background-color: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+}
+
+.noticeClose {
+  background: transparent;
+  border: none;
+  font-weight: 700;
+  font-size: 1.1rem;
+  cursor: pointer;
 }
 
 /* Tabs */
 .tabsList {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.25rem;
   border-bottom: 1px solid var(--border-on-cream);
-  margin-bottom: 2rem;
+  margin-bottom: 1.75rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .tabBtn {
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
-  padding: 0.75rem 1.25rem;
+  padding: 0.75rem 1rem;
   font-family: var(--font-sans);
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--color-charcoal);
-  opacity: 0.7;
+  opacity: 0.68;
   cursor: pointer;
+  white-space: nowrap;
   transition: all var(--duration-fast) var(--ease-subtle);
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .tabBtn:hover {
@@ -90,9 +223,200 @@
 .tabBadge {
   background-color: var(--color-cream-dark);
   font-size: 0.75rem;
-  padding: 0.15rem 0.5rem;
+  padding: 0.12rem 0.48rem;
   border-radius: 9999px;
   font-weight: 700;
+}
+
+/* Next Appointment Spotlight */
+.spotlightCard {
+  background-color: var(--color-cream-light);
+  border: 1px solid var(--border-on-cream-strong);
+  border-top: 3px solid var(--color-pink-deep);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem;
+  display: grid;
+  gap: 1.35rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .spotlightCard {
+    padding: 2rem;
+  }
+}
+
+.spotlightTopRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.countdownPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  background-color: var(--color-charcoal);
+  color: var(--color-cream);
+}
+
+.spotlightMetaActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.utilityLinkBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.85rem;
+  padding: 0.65rem 1.05rem;
+  background-color: var(--color-cream);
+  color: var(--color-charcoal);
+  border: 1px solid var(--border-on-cream-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-subtle);
+}
+
+.utilityLinkBtn:hover {
+  background-color: var(--color-cream-dark);
+}
+
+/* Interactive Pre-Visit Checklist */
+.prepBox {
+  background-color: var(--color-cream);
+  border: 1px solid var(--border-on-cream);
+  border-radius: var(--radius-sm);
+  padding: 1.15rem 1.25rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.prepHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.prepTitle {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-pink-ink);
+}
+
+.prepCount {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.prepList {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.prepItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  line-height: 1.45;
+}
+
+.prepItem input {
+  margin-top: 0.22rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  flex-shrink: 0;
+  accent-color: var(--color-pink-deep);
+}
+
+.prepDone {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+/* Quick Rebook Strip */
+.quickSection {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-on-cream);
+  display: grid;
+  gap: 1.15rem;
+}
+
+.sectionSubTitle {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  color: var(--color-charcoal);
+}
+
+.quickGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+@media (min-width: 640px) {
+  .quickGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .quickGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.quickCard {
+  background-color: var(--color-cream-light);
+  border: 1px solid var(--border-on-cream);
+  border-radius: var(--radius-sm);
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.quickName {
+  font-weight: 600;
+  font-size: 0.98rem;
+  line-height: 1.35;
+}
+
+.quickMeta {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  margin-top: 0.25rem;
+}
+
+.quickBookLink {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-pink-ink);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  width: fit-content;
 }
 
 /* Empty State */
@@ -100,14 +424,14 @@
   background-color: var(--color-cream-light);
   border: 1px dashed var(--border-on-cream);
   border-radius: var(--radius-sm);
-  padding: 3.5rem 2rem;
+  padding: 3rem 1.5rem;
   text-align: center;
   max-width: 600px;
   margin-inline: auto;
 }
 
 .emptyTitle {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 1.5rem;
   color: var(--color-charcoal);
   margin-bottom: 0.5rem;
@@ -123,16 +447,16 @@
 /* Booking Cards */
 .bookingGrid {
   display: grid;
-  gap: 1.5rem;
+  gap: 1.35rem;
 }
 
 .bookingCard {
   background-color: var(--color-cream-light);
   border: 1px solid var(--border-on-cream);
   border-radius: var(--radius-sm);
-  padding: 1.75rem;
+  padding: 1.5rem;
   display: grid;
-  gap: 1.25rem;
+  gap: 1.15rem;
   transition: border-color var(--duration-fast) var(--ease-subtle);
 }
 
@@ -158,7 +482,7 @@
   background-color: var(--color-cream-dark);
   padding: 0.25rem 0.65rem;
   border-radius: var(--radius-sm);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
 }
 
 .statusPill {
@@ -188,9 +512,9 @@
 }
 
 .dateTimeRow {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 1.35rem;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--color-charcoal);
   line-height: 1.3;
 }
@@ -227,12 +551,12 @@
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
-  padding-top: 1.25rem;
+  padding-top: 1.15rem;
   border-top: 1px solid var(--border-on-cream);
 }
 
 .totalAmount {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 700;
   color: var(--color-charcoal);
 }
@@ -240,11 +564,131 @@
 .cardActions {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.7rem;
   flex-wrap: wrap;
 }
 
-/* Modals / Dialogs */
+/* Aftercare Cards */
+.aftercareGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 768px) {
+  .aftercareGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.aftercareCard {
+  background-color: var(--color-cream-light);
+  border: 1px solid var(--border-on-cream);
+  border-left: 3px solid var(--color-charcoal);
+  border-radius: var(--radius-sm);
+  padding: 1.25rem 1.35rem;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.aftercareCadence {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-pink-ink);
+}
+
+.aftercareList {
+  padding-left: 1.1rem;
+  list-style: disc;
+  font-size: 0.9rem;
+  display: grid;
+  gap: 0.35rem;
+  opacity: 0.9;
+}
+
+/* Profile Tab */
+.profileLayout {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .profileLayout {
+    grid-template-columns: 1.35fr 1fr;
+    align-items: start;
+  }
+}
+
+.profileCard {
+  background-color: var(--color-cream-light);
+  border: 1px solid var(--border-on-cream);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.formRowTwo {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 600px) {
+  .formRowTwo {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.fieldGroup {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.fieldLabel {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-charcoal);
+}
+
+.textInput {
+  width: 100%;
+  padding: 0.68rem 0.85rem;
+  background-color: var(--color-cream);
+  color: var(--color-charcoal);
+  border: 1px solid var(--border-on-cream-strong);
+  border-radius: var(--radius-sm);
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.checkboxLabel input {
+  margin-top: 0.25rem;
+  accent-color: var(--color-pink-deep);
+}
+
+.sessionFooterCard {
+  margin-top: 2rem;
+  background-color: var(--color-cream-dark);
+  border: 1px solid var(--border-on-cream);
+  border-radius: var(--radius-sm);
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* Modals / Dialogs (Preserved for CancelModal & RescheduleModal) */
 .modalOverlay {
   position: fixed;
   inset: 0;
@@ -270,7 +714,7 @@
 }
 
 .modalTitle {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 1.65rem;
   color: var(--color-charcoal);
   margin-bottom: 0.75rem;

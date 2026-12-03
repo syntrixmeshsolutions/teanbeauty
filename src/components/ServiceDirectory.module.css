@@ -3,6 +3,65 @@
   gap: 3rem;
 }
 
+.filterBar {
+  background-color: var(--color-cream-light);
+  border: 1px solid var(--border-on-cream);
+  border-radius: var(--radius-sm);
+  padding: 1.15rem 1.25rem;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  background-color: var(--color-cream);
+  color: var(--color-charcoal);
+  border: 1px solid var(--border-on-cream-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+}
+
+.filterPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.filterPill {
+  padding: 0.35rem 0.8rem;
+  background-color: var(--color-cream);
+  color: var(--color-charcoal);
+  border: 1px solid var(--border-on-cream-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-subtle),
+    color var(--duration-fast) var(--ease-subtle);
+}
+
+.filterPill:hover {
+  border-color: var(--color-pink-deep);
+}
+
+.filterPillActive {
+  background-color: var(--color-charcoal);
+  border-color: var(--color-charcoal);
+  color: var(--color-cream);
+}
+
+.emptyFilterState {
+  padding: 2.25rem 1.5rem;
+  background-color: var(--color-cream-light);
+  border: 1px dashed var(--border-on-cream-strong);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+}
+
 .category {
   display: grid;
   gap: 1.25rem;

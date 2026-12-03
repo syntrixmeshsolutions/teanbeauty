@@ -89,7 +89,7 @@ export default async function ServicesPage() {
           </aside>
 
           <div>
-            <ServiceDirectory variant="full" prices={dynamicPrices} />
+            <ServiceDirectory variant="full" prices={dynamicPrices} interactive />
           </div>
         </div>
       </section>

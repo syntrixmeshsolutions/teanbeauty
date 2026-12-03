@@ -257,7 +257,7 @@ export function formatAudPrice(priceCents: number | null): string {
 
 export const formatPriceAud = formatAudPrice;
 
-function formatIcsLocalStamp(isoUtc: string, timezone: string): string {
+export function formatIcsLocalStamp(isoUtc: string, timezone: string): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: timezone,
     year: "numeric",
@@ -273,6 +273,30 @@ function formatIcsLocalStamp(isoUtc: string, timezone: string): string {
     parts.find((p) => p.type === type)?.value ?? "00";
 
   return `${get("year")}${get("month")}${get("day")}T${get("hour")}${get("minute")}${get("second")}`;
+}
+
+export function buildGoogleCalendarUrl(params: {
+  startAtIso: string;
+  endAtIso: string;
+  summary: string;
+  description: string;
+  location: string;
+  timezone?: string;
+}): string {
+  const tz = params.timezone ?? DEFAULT_TIMEZONE;
+  const startLocal = formatIcsLocalStamp(params.startAtIso, tz);
+  const endLocal = formatIcsLocalStamp(params.endAtIso, tz);
+
+  const query = new URLSearchParams({
+    action: "TEMPLATE",
+    text: params.summary,
+    dates: `${startLocal}/${endLocal}`,
+    ctz: tz,
+    details: params.description,
+    location: params.location,
+  });
+
+  return `https://calendar.google.com/calendar/render?${query.toString()}`;
 }
 
 function formatIcsUtcStamp(date: Date): string {
@@ -338,6 +362,13 @@ export function buildBookingIcs(params: {
     `SUMMARY:${escapeIcsText(params.summary)}`,
     `DESCRIPTION:${escapeIcsText(params.description)}`,
     `LOCATION:${escapeIcsText(params.location)}`,
+    "STATUS:CONFIRMED",
+    "SEQUENCE:0",
+    "BEGIN:VALARM",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:${escapeIcsText(`Reminder: ${params.summary}`)}`,
+    "TRIGGER:-PT60M",
+    "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR",
   ];

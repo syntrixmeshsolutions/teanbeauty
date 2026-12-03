@@ -106,9 +106,12 @@ export default async function BookingConfirmedPage({
           </div>
 
           <p className={styles.emailNotice}>
-            An email confirmation is not sent yet (confirmation emails are
-            coming in the next update). Please screenshot this page or save your
-            booking reference above.
+            Your booking is locked in. Tap &ldquo;Add to Calendar&rdquo; below to
+            save it to your iPhone or Google Calendar, or sign in to{" "}
+            <Link href="/account" style={{ color: "var(--color-pink)", fontWeight: 600 }}>
+              My Account
+            </Link>{" "}
+            anytime to manage or reschedule your visit.
           </p>
         </div>
       </section>
@@ -174,6 +177,9 @@ export default async function BookingConfirmedPage({
                 location={SITE_CONFIG.contact.fullAddress}
                 timezone={booking.timezone}
               />
+              <Link href="/account" className="btn btn-outline-charcoal">
+                Manage in My Account
+              </Link>
               <Link href="/services" className="btn btn-outline-charcoal">
                 Browse more treatments
               </Link>
@@ -195,9 +201,8 @@ export default async function BookingConfirmedPage({
                   around the eyes for best results.
                 </li>
                 <li>
-                  <strong>Payment in salon:</strong> Online payment is coming
-                  in Phase 2B. Payment is collected in the salon at the end of
-                  your visit.
+                  <strong>Payment in salon:</strong> Payment is collected in
+                  person at the salon at the end of your visit.
                 </li>
               </ul>
             </div>
