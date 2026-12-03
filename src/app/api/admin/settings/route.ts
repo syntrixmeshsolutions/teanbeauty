@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyAdminSession } from "@/lib/admin/auth";
+import { revalidateBookingCatalog } from "@/lib/booking/cache";
 import type { BusinessHourRow, TimeOffRow, AdminSiteSettings } from "@/lib/admin/types";
 
 export async function GET() {
@@ -75,5 +76,6 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Failed to update settings" }, { status: 400 });
   }
 
+  revalidateBookingCatalog();
   return NextResponse.json({ settings: updatedSettings });
 }

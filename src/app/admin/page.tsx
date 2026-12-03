@@ -4,6 +4,11 @@ import type { AdminBooking, AdminBookingItem, AdminSafetyCheck, AdminService } f
 
 export const dynamic = "force-dynamic";
 
+type BookingWithRelations = Omit<AdminBooking, "items" | "safety_check"> & {
+  booking_items?: AdminBookingItem[] | null;
+  booking_safety_checks?: AdminSafetyCheck | AdminSafetyCheck[] | null;
+};
+
 export default async function AdminBookingsPage() {
   const auth = await verifyAdminSession();
   if (!auth.ok) {
@@ -12,41 +17,71 @@ export default async function AdminBookingsPage() {
 
   const { adminClient } = auth;
 
-  // Load initial bookings (last 30 days and upcoming)
-  const [bookingsRes, servicesRes, itemsRes, safetyRes, optionsRes, categoriesRes] = await Promise.all([
+  const [bookingsRes, servicesRes, optionsRes, categoriesRes] = await Promise.all([
     adminClient
       .from("bookings")
-      .select("*")
+      .select(`
+        id,
+        reference,
+        profile_id,
+        user_id,
+        start_at,
+        end_at,
+        blocked_until,
+        status,
+        hold_expires_at,
+        guest_name,
+        guest_email,
+        guest_mobile,
+        notes,
+        total_cents,
+        cancelled_at,
+        cancel_reason,
+        admin_override,
+        created_at,
+        updated_at,
+        booking_items (
+          id,
+          booking_id,
+          service_id,
+          option_id,
+          service_name,
+          option_label,
+          price_cents,
+          block_minutes
+        ),
+        booking_safety_checks (
+          id,
+          booking_id,
+          allergies,
+          skin_conditions,
+          pregnancy,
+          recent_treatments,
+          other_notes,
+          confirmed_accurate,
+          created_at,
+          updated_at
+        )
+      `)
       .order("start_at", { ascending: true })
       .limit(100),
     adminClient.from("services").select("*").order("sort_order"),
-    adminClient.from("booking_items").select("*"),
-    adminClient.from("booking_safety_checks").select("*"),
     adminClient.from("service_options").select("*").order("sort_order"),
     adminClient.from("service_categories").select("*"),
   ]);
 
-  const rawBookings = bookingsRes.data ?? [];
-  const rawItems = (itemsRes.data ?? []) as AdminBookingItem[];
-  const rawSafety = (safetyRes.data ?? []) as AdminSafetyCheck[];
+  const rawBookings = (bookingsRes.data ?? []) as BookingWithRelations[];
 
-  const itemsByBooking = new Map<string, AdminBookingItem[]>();
-  for (const item of rawItems) {
-    const list = itemsByBooking.get(item.booking_id) ?? [];
-    list.push(item);
-    itemsByBooking.set(item.booking_id, list);
-  }
-
-  const safetyByBooking = new Map<string, AdminSafetyCheck>();
-  for (const sc of rawSafety) {
-    safetyByBooking.set(sc.booking_id, sc);
-  }
-
-  const initialBookings: AdminBooking[] = rawBookings.map((b) => ({
-    ...b,
-    items: itemsByBooking.get(b.id) ?? [],
-    safety_check: safetyByBooking.get(b.id) ?? null,
-  }));
+  const initialBookings: AdminBooking[] = rawBookings.map((b) => {
+    const sc = Array.isArray(b.booking_safety_checks)
+      ? b.booking_safety_checks[0] ?? null
+      : b.booking_safety_checks ?? null;
+    return {
+      ...b,
+      items: b.booking_items ?? [],
+      safety_check: sc,
+    };
+  });
 
   const optionsByService = new Map<string, typeof optionsRes.data>();
   for (const opt of optionsRes.data ?? []) {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyAdminSession } from "@/lib/admin/auth";
+import { revalidateBookingCatalog } from "@/lib/booking/cache";
 
 export async function PATCH(
   request: Request,
@@ -32,6 +33,7 @@ export async function PATCH(
     return NextResponse.json({ error: "Failed to update option" }, { status: 400 });
   }
 
+  revalidateBookingCatalog();
   return NextResponse.json({ option });
 }
 
@@ -57,5 +59,6 @@ export async function DELETE(
     return NextResponse.json({ error: "Failed to delete option" }, { status: 500 });
   }
 
+  revalidateBookingCatalog();
   return NextResponse.json({ success: true, deletedId: optionId });
 }

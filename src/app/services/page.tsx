@@ -3,10 +3,11 @@ import { ServiceDirectory } from "@/components/ServiceDirectory";
 import { SteamCurl } from "@/components/SteamCurl";
 import { SITE_CONFIG } from "@/config/site";
 import { SERVICE_CATEGORIES } from "@/data/services";
+import { loadBookingCatalog } from "@/lib/booking/catalog";
 import { buildPageMetadata } from "@/lib/seo";
-import { getAdminSupabaseClient } from "@/lib/supabase/server";
-import { getPublicSupabaseClient } from "@/lib/supabase/public";
 import styles from "./page.module.css";
+
+export const revalidate = 60;
 
 export const metadata = buildPageMetadata({
   title: "Services & Durations",
@@ -16,23 +17,16 @@ export const metadata = buildPageMetadata({
 });
 
 async function loadDynamicPrices(): Promise<Record<string, number | null>> {
-  try {
-    const supabase = getAdminSupabaseClient() ?? getPublicSupabaseClient();
-    if (!supabase) return {};
-    const { data, error } = await supabase
-      .from("services")
-      .select("slug, price_cents");
-    if (error || !data) return {};
-    const map: Record<string, number | null> = {};
-    for (const item of data) {
-      if (item.slug) {
-        map[item.slug] = item.price_cents;
-      }
+  const result = await loadBookingCatalog();
+  if (result.status !== "ready") return {};
+
+  const map: Record<string, number | null> = {};
+  for (const cat of result.data.categories) {
+    for (const svc of cat.services) {
+      map[svc.slug] = svc.priceCents;
     }
-    return map;
-  } catch {
-    return {};
   }
+  return map;
 }
 
 export default async function ServicesPage() {

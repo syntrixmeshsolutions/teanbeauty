@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyAdminSession } from "@/lib/admin/auth";
+import { revalidateBookingCatalog } from "@/lib/booking/cache";
 
 export async function POST(
   request: Request,
@@ -42,5 +43,6 @@ export async function POST(
     return NextResponse.json({ error: "Failed to create option" }, { status: 400 });
   }
 
+  revalidateBookingCatalog();
   return NextResponse.json({ option }, { status: 201 });
 }

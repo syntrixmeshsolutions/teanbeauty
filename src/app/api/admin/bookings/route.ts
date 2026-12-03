@@ -3,6 +3,11 @@ import { verifyAdminSession } from "@/lib/admin/auth";
 import { readSiteSettings } from "@/lib/booking/server-helpers";
 import type { AdminBooking, AdminBookingItem, AdminSafetyCheck } from "@/lib/admin/types";
 
+type BookingWithRelations = Omit<AdminBooking, "items" | "safety_check"> & {
+  booking_items?: AdminBookingItem[] | null;
+  booking_safety_checks?: AdminSafetyCheck | AdminSafetyCheck[] | null;
+};
+
 export async function GET(request: Request) {
   const auth = await verifyAdminSession();
   if (!auth.ok) {
@@ -39,9 +44,32 @@ export async function GET(request: Request) {
       cancel_reason,
       admin_override,
       created_at,
-      updated_at
+      updated_at,
+      booking_items (
+        id,
+        booking_id,
+        service_id,
+        option_id,
+        service_name,
+        option_label,
+        price_cents,
+        block_minutes
+      ),
+      booking_safety_checks (
+        id,
+        booking_id,
+        allergies,
+        skin_conditions,
+        pregnancy,
+        recent_treatments,
+        other_notes,
+        confirmed_accurate,
+        created_at,
+        updated_at
+      )
     `)
-    .order("start_at", { ascending: true });
+    .order("start_at", { ascending: true })
+    .limit(200);
 
   if (startDate) {
     bookingsQuery = bookingsQuery.gte("start_at", `${startDate}T00:00:00Z`);
@@ -64,37 +92,16 @@ export async function GET(request: Request) {
     return NextResponse.json({ bookings: [] });
   }
 
-  const bookingIds = rawBookings.map((b) => b.id);
-
-  // Fetch items and safety checks for all retrieved bookings
-  const [{ data: items }, { data: safetyChecks }] = await Promise.all([
-    adminClient
-      .from("booking_items")
-      .select("id, booking_id, service_id, option_id, service_name, option_label, price_cents, block_minutes")
-      .in("booking_id", bookingIds),
-    adminClient
-      .from("booking_safety_checks")
-      .select("id, booking_id, allergies, skin_conditions, pregnancy, recent_treatments, other_notes, confirmed_accurate, created_at, updated_at")
-      .in("booking_id", bookingIds),
-  ]);
-
-  const itemsByBooking = new Map<string, AdminBookingItem[]>();
-  for (const item of (items ?? []) as AdminBookingItem[]) {
-    const list = itemsByBooking.get(item.booking_id) ?? [];
-    list.push(item);
-    itemsByBooking.set(item.booking_id, list);
-  }
-
-  const safetyByBooking = new Map<string, AdminSafetyCheck>();
-  for (const sc of (safetyChecks ?? []) as AdminSafetyCheck[]) {
-    safetyByBooking.set(sc.booking_id, sc);
-  }
-
-  let enrichedBookings: AdminBooking[] = rawBookings.map((b) => ({
-    ...b,
-    items: itemsByBooking.get(b.id) ?? [],
-    safety_check: safetyByBooking.get(b.id) ?? null,
-  }));
+  let enrichedBookings: AdminBooking[] = (rawBookings as BookingWithRelations[]).map((b) => {
+    const sc = Array.isArray(b.booking_safety_checks)
+      ? b.booking_safety_checks[0] ?? null
+      : b.booking_safety_checks ?? null;
+    return {
+      ...b,
+      items: b.booking_items ?? [],
+      safety_check: sc,
+    };
+  });
 
   // Filter by serviceId if provided
   if (serviceId && serviceId !== "all") {

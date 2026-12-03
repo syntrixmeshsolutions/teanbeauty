@@ -16,7 +16,6 @@ import type {
   ConfirmApiResponse,
   DatesApiResponse,
   HoldApiResponse,
-  QuoteApiResponse,
   SafetyCheckAnswers,
   SlotsApiResponse,
 } from "@/lib/booking/types";
@@ -28,6 +27,7 @@ import {
 import {
   addDaysToDateStr,
   formatAudPrice,
+  formatDurationRange,
   formatMelbourneDateTime,
   getMonthStrFromDate,
   getTodayDateStr,
@@ -122,11 +122,6 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
   );
   const [hydrated, setHydrated] = useState(false);
 
-  // Quote state
-  const [quote, setQuote] = useState<QuoteApiResponse | null>(null);
-  const [quoteLoading, setQuoteLoading] = useState(false);
-  const [quoteError, setQuoteError] = useState<string | null>(null);
-
   // Date & time state
   const [today, setToday] = useState(initialToday);
   const [maxDate, setMaxDate] = useState(initialMaxDate);
@@ -205,7 +200,8 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
   // Mobile sticky drawer
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
-  // Focus heading on step change
+  // Focus heading & scroll workspace on step change
+  const workspaceRef = useRef<HTMLElement | null>(null);
   const stepHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const hasInteractedStepRef = useRef(false);
 
@@ -432,58 +428,53 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
     }
   }, [hydrated, selected, selectedDate, visibleMonth, hold, step, safety]);
 
-  // Fetch live quote whenever selected items change
-  useEffect(() => {
-    if (!hydrated) return;
-    if (rpcItems.length === 0) {
-      Promise.resolve().then(() => {
-        setQuote(null);
-        setQuoteError(null);
-        setQuoteLoading(false);
-      });
-      return;
+  // Compute live price & duration synchronously from catalog (zero network delay)
+  const localQuote = useMemo(() => {
+    if (selectedServicesResolved.length === 0) return null;
+
+    let blockMinutes = 0;
+    let minMinutes = 0;
+    let maxMinutes = 0;
+    let totalCents = 0;
+    let hasUnpriced = false;
+
+    for (const { service, option } of selectedServicesResolved) {
+      const durAdj = option?.durationAdjustmentMin ?? 0;
+      const priceAdj = option?.priceAdjustmentCents ?? 0;
+      blockMinutes += service.blockMinutes + durAdj;
+      minMinutes += service.durationMin + durAdj;
+      maxMinutes += service.durationMax + durAdj;
+      if (service.priceCents === null) {
+        hasUnpriced = true;
+      } else {
+        totalCents += service.priceCents + priceAdj;
+      }
     }
 
-    const controller = new AbortController();
-    const run = async () => {
-      setQuoteLoading(true);
-      setQuoteError(null);
-      try {
-        const res = await fetch("/api/booking/quote", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ items: rpcItems }),
-          signal: controller.signal,
-        });
-        const data = (await res.json()) as QuoteApiResponse & { error?: string };
-        if (controller.signal.aborted) return;
-        if (!res.ok) {
-          setQuoteError(data.error ?? "Could not calculate your appointment total.");
-          setQuote(null);
-          return;
-        }
-        setQuote(data);
-      } catch {
-        if (controller.signal.aborted) return;
-        setQuoteError("Could not calculate your appointment total. Please try again.");
-      } finally {
-        if (!controller.signal.aborted) {
-          setQuoteLoading(false);
-        }
-      }
-    };
-    void run();
+    const durationLabel =
+      minMinutes > 0 && maxMinutes >= minMinutes
+        ? formatDurationRange(minMinutes, maxMinutes)
+        : formatDurationRange(blockMinutes, blockMinutes);
 
-    return () => controller.abort();
-  }, [hydrated, itemsKey, rpcItems]);
+    return {
+      blockMinutes,
+      totalCents: hasUnpriced ? null : totalCents,
+      durationLabel,
+    };
+  }, [selectedServicesResolved]);
 
   // Load dates when entering Step 2 or changing month
   useEffect(() => {
     if (!hydrated || step !== "datetime" || rpcItems.length === 0) return;
-    const timer = window.setTimeout(() => {
-      void fetchDates(rpcItems, visibleMonth);
-    }, 0);
-    return () => window.clearTimeout(timer);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) {
+        void fetchDates(rpcItems, visibleMonth);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [hydrated, step, visibleMonth, itemsKey, rpcItems, fetchDates]);
 
   // Load slots when Step 2 has a selectedDate
@@ -491,10 +482,15 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
     if (!hydrated || step !== "datetime" || !selectedDate || rpcItems.length === 0) {
       return;
     }
-    const timer = window.setTimeout(() => {
-      void fetchSlots(rpcItems, selectedDate);
-    }, 0);
-    return () => window.clearTimeout(timer);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) {
+        void fetchSlots(rpcItems, selectedDate);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [hydrated, step, selectedDate, itemsKey, rpcItems, fetchSlots]);
 
   // Hold countdown ticker + key-moment screen reader announcements
@@ -563,6 +559,9 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
     hasInteractedStepRef.current = true;
     setMobileDrawerOpen(false);
     setStep(nextStep);
+    window.requestAnimationFrame(() => {
+      workspaceRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   };
 
   // Service selection handlers — modifying services releases any old hold cleanly
@@ -862,8 +861,8 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
     return false;
   };
 
-  const activeTotalCents = hold ? hold.totalCents : (quote?.totalCents ?? null);
-  const activeDurationLabel = quote?.durationLabel ?? "";
+  const activeTotalCents = hold ? hold.totalCents : (localQuote?.totalCents ?? null);
+  const activeDurationLabel = localQuote?.durationLabel ?? "";
 
   const currentStepTitle = {
     services: "Choose your services",
@@ -877,11 +876,13 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
     step === "services"
       ? "Continue to date & time"
       : step === "datetime"
-        ? "Continue to safety check"
+        ? holdingSlotIso !== null
+          ? "Holding your time..."
+          : "Continue to safety check"
         : "Continue to your details";
   const primaryActionDisabled =
     step === "services"
-      ? selected.length === 0 || quoteLoading
+      ? selected.length === 0
       : step === "datetime"
         ? !hold || holdingSlotIso !== null
         : !safety.confirmedAccurate;
@@ -911,7 +912,11 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
         </div>
       </section>
 
-      <section className={styles.workspace} aria-label="Booking workflow">
+      <section
+        ref={workspaceRef}
+        className={styles.workspace}
+        aria-label="Booking workflow"
+      >
         <div className="container">
           <nav className={styles.stepNav} aria-label="Booking steps">
             <ol className={styles.stepList}>
@@ -1009,17 +1014,12 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
                     onSelectOption={handleSelectOption}
                     onRemoveService={handleRemoveService}
                   />
-                  {quoteError ? (
-                    <p className={styles.fieldError} role="alert">
-                      {quoteError}
-                    </p>
-                  ) : null}
                   <div className={styles.stepActions}>
                     <span />
                     <button
                       type="button"
                       className="btn btn-primary"
-                      disabled={selected.length === 0 || quoteLoading}
+                      disabled={selected.length === 0}
                       onClick={handleContinueFromServices}
                     >
                       Continue to date &amp; time
@@ -1168,9 +1168,7 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
                     <div className={styles.summaryMeta}>
                       <div className={styles.summaryRow}>
                         <span>Estimated time</span>
-                        <strong>
-                          {quoteLoading ? "Calculating..." : activeDurationLabel || "—"}
-                        </strong>
+                        <strong>{activeDurationLabel || "—"}</strong>
                       </div>
                       {hold ? (
                         <div className={styles.summaryRow}>
@@ -1186,11 +1184,7 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
                       ) : null}
                       <div className={`${styles.summaryRow} ${styles.summaryTotal}`}>
                         <span>Total</span>
-                        <span>
-                          {quoteLoading
-                            ? "…"
-                            : formatAudPrice(activeTotalCents)}
-                        </span>
+                        <span>{formatAudPrice(activeTotalCents)}</span>
                       </div>
                     </div>
 

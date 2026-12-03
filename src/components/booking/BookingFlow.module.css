@@ -43,6 +43,7 @@
   background-color: var(--color-cream);
   color: var(--color-charcoal);
   padding-block: 1.75rem 7.5rem;
+  scroll-margin-top: 5.5rem;
 }
 
 .stepNav {

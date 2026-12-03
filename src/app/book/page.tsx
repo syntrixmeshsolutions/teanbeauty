@@ -64,6 +64,11 @@ export default async function BookPage({ searchParams }: BookPageProps) {
               paddingTop: "0.25rem",
             }}
           >
+            {!isUnconfigured && (
+              <Link href="/book" className="btn btn-primary">
+                Try again
+              </Link>
+            )}
             <Link href="/services" className="btn btn-cream">
               Browse services
             </Link>

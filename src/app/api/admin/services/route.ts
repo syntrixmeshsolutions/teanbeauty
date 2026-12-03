@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyAdminSession } from "@/lib/admin/auth";
+import { revalidateBookingCatalog } from "@/lib/booking/cache";
 import type { AdminService, ServiceCategory, ServiceOption } from "@/lib/admin/types";
 
 export async function GET() {
@@ -111,5 +112,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Failed to create service. Slug might already exist." }, { status: 400 });
   }
 
+  revalidateBookingCatalog();
   return NextResponse.json({ service: { ...newService, options: [] } }, { status: 201 });
 }

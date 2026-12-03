@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { CalendarView } from "./CalendarView";
 import { ListView } from "./ListView";
 import { BookingDetailDrawer } from "./BookingDetailDrawer";
@@ -92,7 +92,13 @@ export function AdminBookingsView({
     }
   };
 
+  const isFirstRenderRef = useRef(true);
+
   useEffect(() => {
+    if (isFirstRenderRef.current) {
+      isFirstRenderRef.current = false;
+      return;
+    }
     const timer = setTimeout(() => {
       startTransition(() => {
         refreshBookings();

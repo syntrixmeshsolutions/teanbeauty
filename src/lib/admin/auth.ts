@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createServerSupabaseClient } from "@/lib/supabase/server-client";
 import { getAdminSupabaseClient } from "@/lib/supabase/server";
 import type { User, SupabaseClient } from "@supabase/supabase-js";
@@ -18,9 +19,9 @@ export type AdminVerifyResult =
 
 /**
  * Server-only helper to verify that the incoming request is from an authenticated admin.
- * Uses service role client internally to check against the public.admins table.
+ * Memoized per request via React cache() so layout + page checks reuse the same result.
  */
-export async function verifyAdminSession(): Promise<AdminVerifyResult> {
+export const verifyAdminSession = cache(async (): Promise<AdminVerifyResult> => {
   const userClient = await createServerSupabaseClient();
   if (!userClient) {
     return {
@@ -82,4 +83,4 @@ export async function verifyAdminSession(): Promise<AdminVerifyResult> {
     adminEmail: normalizedEmail,
     adminClient,
   };
-}
+});

@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import {
   jsonDatabaseError,
@@ -96,13 +97,17 @@ export async function POST(request: Request) {
     );
   }
 
-  // Detect logged in user session if present
+  // Detect logged in user session only if Supabase auth cookie is present
   let activeUserId: string | null = null;
   try {
-    const userClient = await createServerSupabaseClient();
-    if (userClient) {
-      const { data: userData } = await userClient.auth.getUser();
-      activeUserId = userData.user?.id ?? null;
+    const cookieStore = await cookies();
+    const hasAuthCookie = cookieStore.getAll().some((c) => c.name.startsWith("sb-"));
+    if (hasAuthCookie) {
+      const userClient = await createServerSupabaseClient();
+      if (userClient) {
+        const { data: userData } = await userClient.auth.getUser();
+        activeUserId = userData.user?.id ?? null;
+      }
     }
   } catch {
     // Session read error fallback
