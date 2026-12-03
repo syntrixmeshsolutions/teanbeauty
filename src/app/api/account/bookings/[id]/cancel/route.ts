@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { createServerSupabaseClient } from "@/lib/supabase/server-client";
+import {
+  getAuthenticatedUserFromRequest,
+  isCustomerBookingOwner,
+} from "@/lib/supabase/server-client";
 import { getAdminSupabaseClient } from "@/lib/supabase/server";
 import { readSiteSettings } from "@/lib/booking/server-helpers";
 
@@ -9,16 +12,8 @@ export async function POST(
 ) {
   const { id: bookingId } = await params;
 
-  const userClient = await createServerSupabaseClient();
-  if (!userClient) {
-    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
-  }
-
-  const {
-    data: { user },
-  } = await userClient.auth.getUser();
-
-  if (!user) {
+  const authUser = await getAuthenticatedUserFromRequest({ requireEmail: true });
+  if (!authUser) {
     return NextResponse.json({ error: "Authentication required" }, { status: 401 });
   }
 
@@ -27,25 +22,21 @@ export async function POST(
     return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
   }
 
-  // 1. Fetch booking and verify ownership (user_id, profile_id, or guest_email matching user.email)
-  const { data: booking, error: fetchErr } = await adminClient
-    .from("bookings")
-    .select("id, status, start_at, guest_email, user_id, profile_id")
-    .eq("id", bookingId)
-    .single();
+  const [bookingRes, settings] = await Promise.all([
+    adminClient
+      .from("bookings")
+      .select("id, status, start_at, guest_email, user_id, profile_id")
+      .eq("id", bookingId)
+      .single(),
+    readSiteSettings(adminClient),
+  ]);
 
+  const { data: booking, error: fetchErr } = bookingRes;
   if (fetchErr || !booking) {
     return NextResponse.json({ error: "Booking not found" }, { status: 404 });
   }
 
-  const userEmail = (user.email ?? "").trim().toLowerCase();
-  const guestEmail = (booking.guest_email ?? "").trim().toLowerCase();
-  const isOwner =
-    booking.user_id === user.id ||
-    booking.profile_id === user.id ||
-    (guestEmail.length > 0 && guestEmail === userEmail);
-
-  if (!isOwner) {
+  if (!isCustomerBookingOwner(booking, authUser)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -56,8 +47,6 @@ export async function POST(
     );
   }
 
-  // 2. Verify cancellation cutoff from site_settings
-  const settings = await readSiteSettings(adminClient);
   const cutoffMs = settings.cancellation_cutoff_hours * 60 * 60 * 1000;
   const startMs = Date.parse(booking.start_at);
   const msUntilAppointment = startMs - Date.now();

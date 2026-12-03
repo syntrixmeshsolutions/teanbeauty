@@ -171,46 +171,64 @@ export function BookingFlow({ catalog, initialServiceSlug }: BookingFlowProps) {
   const submittingRef = useRef(false);
   const detailsOpenedAtRef = useRef<number>(0);
 
-  // If customer is logged in, prefill their name, email, and saved mobile
+  // If customer is logged in, prefill name, email, and saved/previous booking mobile immediately
   useEffect(() => {
-    try {
-      const supabase = createBrowserSupabaseClient();
-      supabase.auth.getUser().then(({ data }) => {
-        const u = data.user;
-        if (!u) return;
+    let active = true;
 
-        const fullName =
-          (u.user_metadata?.full_name as string | undefined) ||
-          (u.user_metadata?.name as string | undefined) ||
-          [u.user_metadata?.first_name, u.user_metadata?.last_name]
-            .filter(Boolean)
-            .join(" ");
+    fetch("/api/account/profile", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((profileData) => {
+        if (!active) return;
+        const p = profileData?.profile;
+        if (!p) return;
+        const profileName = [p.firstName, p.lastName].filter(Boolean).join(" ").trim();
+        const profileEmail = typeof p.email === "string" ? p.email.trim() : "";
+        const profileMobile = typeof p.mobile === "string" ? p.mobile.trim() : "";
+        if (!profileName && !profileEmail && !profileMobile) return;
 
         setDetails((prev) => ({
           ...prev,
-          name: prev.name ? prev.name : fullName || "",
-          email: prev.email ? prev.email : u.email || "",
+          name: prev.name.trim() ? prev.name : profileName || prev.name,
+          email: prev.email.trim() ? prev.email : profileEmail || prev.email,
+          mobile: prev.mobile.trim() ? prev.mobile : profileMobile || prev.mobile,
         }));
-
-        fetch("/api/account/profile")
-          .then((res) => (res.ok ? res.json() : null))
-          .then((profileData) => {
-            const p = profileData?.profile;
-            if (!p) return;
-            const profileName = [p.firstName, p.lastName].filter(Boolean).join(" ").trim();
-            setDetails((prev) => ({
-              ...prev,
-              name: prev.name || profileName || "",
-              mobile: prev.mobile || p.mobile || "",
-            }));
-          })
-          .catch(() => {
-            // Optional mobile prefill fallback
-          });
+      })
+      .catch(() => {
+        // Optional profile prefill fallback
       });
+
+    try {
+      const supabase = createBrowserSupabaseClient();
+      supabase.auth
+        .getUser()
+        .then(({ data }) => {
+          if (!active) return;
+          const u = data.user;
+          if (!u) return;
+
+          const fullName =
+            (u.user_metadata?.full_name as string | undefined) ||
+            (u.user_metadata?.name as string | undefined) ||
+            [u.user_metadata?.first_name, u.user_metadata?.last_name]
+              .filter(Boolean)
+              .join(" ");
+
+          setDetails((prev) => ({
+            ...prev,
+            name: prev.name.trim() ? prev.name : fullName || prev.name,
+            email: prev.email.trim() ? prev.email : u.email || prev.email,
+          }));
+        })
+        .catch(() => {
+          // Ignore auth metadata fallback failure
+        });
     } catch {
       // Ignore if supabase not configured
     }
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Mobile sticky drawer

@@ -141,25 +141,66 @@ export async function POST(request: Request) {
       );
     }
 
-    // Link user_id if logged in, or if email matches an existing user
-    if (activeUserId) {
-      await supabase
-        .from("bookings")
-        .update({ user_id: activeUserId, profile_id: activeUserId })
-        .eq("id", booking.id);
-    } else if (parsed.data.email) {
-      // If customer booked as guest with an email matching an existing account, link it
+    // Link user_id / profile_id and sync contact details onto profile for future bookings
+    let targetProfileId: string | null = activeUserId ?? null;
+    const trimmedEmail = parsed.data.email?.trim() ?? "";
+
+    if (!targetProfileId && trimmedEmail) {
       const { data: profileMatch } = await supabase
         .from("profiles")
         .select("id")
-        .ilike("email", parsed.data.email.trim())
+        .ilike("email", trimmedEmail)
         .maybeSingle();
+      targetProfileId = profileMatch?.id ?? null;
+    }
 
-      if (profileMatch) {
-        await supabase
+    if (targetProfileId) {
+      const trimmedMobile = parsed.data.mobile?.trim() || null;
+      const nameParts = (parsed.data.name ?? "")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+      const parsedFirstName = nameParts[0] || null;
+      const parsedLastName =
+        nameParts.length > 1 ? nameParts.slice(1).join(" ") : null;
+
+      const [, existingProfileRes] = await Promise.all([
+        supabase
           .from("bookings")
-          .update({ user_id: profileMatch.id, profile_id: profileMatch.id })
-          .eq("id", booking.id);
+          .update({ user_id: targetProfileId, profile_id: targetProfileId })
+          .eq("id", booking.id),
+        supabase
+          .from("profiles")
+          .select("first_name, last_name, email, mobile")
+          .eq("id", targetProfileId)
+          .maybeSingle(),
+      ]);
+
+      const existingProfile = existingProfileRes.data as {
+        first_name?: string | null;
+        last_name?: string | null;
+        email?: string | null;
+        mobile?: string | null;
+      } | null;
+
+      const profilePatch: Record<string, string> = {};
+      if (trimmedMobile && trimmedMobile !== existingProfile?.mobile) {
+        profilePatch.mobile = trimmedMobile;
+      }
+      if (!existingProfile?.first_name && parsedFirstName) {
+        profilePatch.first_name = parsedFirstName;
+      }
+      if (!existingProfile?.last_name && parsedLastName) {
+        profilePatch.last_name = parsedLastName;
+      }
+      if (!existingProfile?.email && trimmedEmail) {
+        profilePatch.email = trimmedEmail.toLowerCase();
+      }
+
+      if (Object.keys(profilePatch).length > 0) {
+        await supabase
+          .from("profiles")
+          .upsert({ id: targetProfileId, ...profilePatch }, { onConflict: "id" });
       }
     }
 

@@ -264,7 +264,7 @@ begin
   end if;
 
   if (p_new_start_at at time zone s.timezone)::time < v_open or
-     (p_new_start_at + make_interval(mins => v_block_min) at time zone s.timezone)::time > v_close then
+     ((p_new_start_at + make_interval(mins => v_block_min)) at time zone s.timezone)::time > v_close then
     raise exception 'outside_business_hours';
   end if;
 

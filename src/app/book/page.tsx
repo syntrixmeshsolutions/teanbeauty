@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { BookingFlow } from "@/components/booking/BookingFlow";
+import { Suspense } from "react";
+import { BookClientEntry } from "@/components/booking/BookClientEntry";
+import { BookingSkeleton } from "@/components/booking/BookingSkeleton";
 import { OpeningHoursList } from "@/components/OpeningHoursList";
 import { SteamCurl } from "@/components/SteamCurl";
 import { SITE_CONFIG } from "@/config/site";
@@ -7,7 +9,7 @@ import { loadBookingCatalog } from "@/lib/booking/catalog";
 import { buildPageMetadata } from "@/lib/seo";
 import styles from "./page.module.css";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata = buildPageMetadata({
   title: "Book Now",
@@ -16,22 +18,14 @@ export const metadata = buildPageMetadata({
   path: "/book",
 });
 
-interface BookPageProps {
-  searchParams: Promise<{ service?: string }>;
-}
-
-export default async function BookPage({ searchParams }: BookPageProps) {
-  const [params, catalogResult] = await Promise.all([
-    searchParams,
-    loadBookingCatalog(),
-  ]);
+export default async function BookPage() {
+  const catalogResult = await loadBookingCatalog();
 
   if (catalogResult.status === "ready") {
     return (
-      <BookingFlow
-        catalog={catalogResult.data}
-        initialServiceSlug={params.service}
-      />
+      <Suspense fallback={<BookingSkeleton />}>
+        <BookClientEntry catalog={catalogResult.data} />
+      </Suspense>
     );
   }
 
