@@ -172,7 +172,7 @@ export function ServiceDirectory({
                     {variant === "full" && service.description ? (
                       <p className={styles.itemDescription}>{service.description}</p>
                     ) : null}
-                    {service.options && service.options.length > 0 ? (
+                    {variant === "full" && service.options && service.options.length > 0 ? (
                       <div className={styles.optionTags} aria-label="Available options">
                         {service.options.map((opt) => (
                           <span key={opt} className={styles.optionTag}>

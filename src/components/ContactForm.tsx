@@ -28,7 +28,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function ContactForm() {
   const [form, setForm] = useState<FormState>(INITIAL_STATE);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [submittedName, setSubmittedName] = useState<string | null>(null);
+  const [submittedEnquiry, setSubmittedEnquiry] = useState<FormState | null>(null);
 
   const validate = (values: FormState): FormErrors => {
     const nextErrors: FormErrors = {};
@@ -55,28 +55,44 @@ export function ContactForm() {
       return;
     }
 
-    setSubmittedName(form.name.trim());
+    setSubmittedEnquiry({ ...form, name: form.name.trim() });
     setForm(INITIAL_STATE);
   };
 
-  if (submittedName) {
+  if (submittedEnquiry) {
+    const mailSubject = encodeURIComponent(
+      `Tea N Beauty Enquiry${submittedEnquiry.service ? ` — ${submittedEnquiry.service}` : ""}`
+    );
+    const mailBody = encodeURIComponent(
+      [
+        `Name: ${submittedEnquiry.name}`,
+        `Email: ${submittedEnquiry.email}`,
+        submittedEnquiry.phone ? `Phone: ${submittedEnquiry.phone}` : null,
+        submittedEnquiry.service ? `Treatment: ${submittedEnquiry.service}` : null,
+        "",
+        submittedEnquiry.message.trim(),
+      ]
+        .filter((line): line is string => line !== null)
+        .join("\n")
+    );
+    const mailtoHref = `mailto:${SITE_CONFIG.contact.email}?subject=${mailSubject}&body=${mailBody}`;
+
     return (
       <div className={styles.successBox} role="status" aria-live="polite">
-        <h3 className={styles.successHeading}>Thanks, {submittedName}</h3>
+        <h3 className={styles.successHeading}>Thanks, {submittedEnquiry.name}</h3>
         <p>
-          Your enquiry details checked out cleanly. Online message sending is
-          not active yet while we finish setting up our booking system, so
-          please give us a quick ring or send an email directly in the meantime.
+          Your enquiry note is ready. Tap below to open it in your email app,
+          or call us directly.
         </p>
         <div className={styles.successLinks}>
+          <a href={mailtoHref}>Open email draft ({SITE_CONFIG.contact.email})</a>
           <a href={SITE_CONFIG.contact.phoneHref}>{SITE_CONFIG.contact.phoneDisplay}</a>
-          <a href={`mailto:${SITE_CONFIG.contact.email}`}>{SITE_CONFIG.contact.email}</a>
         </div>
         <div>
           <button
             type="button"
             className="btn btn-outline-cream"
-            onClick={() => setSubmittedName(null)}
+            onClick={() => setSubmittedEnquiry(null)}
           >
             Write another note
           </button>

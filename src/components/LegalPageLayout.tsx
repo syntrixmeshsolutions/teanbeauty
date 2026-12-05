@@ -29,12 +29,11 @@ export function LegalPageLayout({
       <section className={styles.bodySection}>
         <div className={`container ${styles.layout}`}>
           <div className={styles.content}>
-            <aside className={styles.notice} aria-label="Client review reminder">
-              <p className={styles.noticeTitle}>Draft for client review</p>
+            <aside className={styles.notice} aria-label="Salon legal details note">
+              <p className={styles.noticeTitle}>Business details pending confirmation</p>
               <p>
-                Please review and replace all bracketed business placeholders
-                (registered legal entity name, ABN, registered address, and
-                cutoff notice periods) before launching this website publicly.
+                Final registered legal entity name, ABN, phone number, email
+                address, and street address will be updated once confirmed.
               </p>
             </aside>
             {children}
@@ -42,7 +41,7 @@ export function LegalPageLayout({
 
           <aside className={styles.sidebar} aria-label="Business details and policy navigation">
             <div className={styles.sideBox}>
-              <h2 className={styles.sideHeading}>Business placeholders</h2>
+              <h2 className={styles.sideHeading}>Business details</h2>
               <p>{SITE_CONFIG.legal.registeredBusinessName}</p>
               <p>{SITE_CONFIG.legal.abn}</p>
               <p>{SITE_CONFIG.legal.registeredAddress}</p>

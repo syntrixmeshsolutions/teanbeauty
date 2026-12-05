@@ -25,22 +25,11 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section>
-        <h2>2. Information collected on this website now (Phase 1)</h2>
+        <h2>2. Information collected through our website</h2>
         <p>
-          During this initial website phase, online booking, accounts, payments
-          and enquiry delivery are not yet active. We do not collect or store
-          your contact details through this website at this stage. Your cookie
-          preference choice is stored only on your own browser so the banner
-          remembers your selection.
-        </p>
-      </section>
-
-      <section>
-        <h2>3. Information collected when online booking launches</h2>
-        <p>
-          When our online booking system opens, we will collect only the
-          information reasonably necessary to schedule and safely carry out your
-          appointments:
+          When you book an appointment online or sign in with Google to manage
+          your visits, we collect only the information reasonably necessary to
+          schedule and safely carry out your appointments:
         </p>
         <ul>
           <li>
@@ -54,11 +43,24 @@ export default function PrivacyPolicyPage() {
           <li>
             <strong>Allergy and skin sensitivity information:</strong> relevant
             health or skin-reaction details (for example, tint, henna, lash
-            adhesive or skincare sensitivities) will be collected{" "}
-            <strong>only with your consent</strong> as sensitive information under
+            adhesive or skincare sensitivities) collected{" "}
+            <strong>with your consent</strong> as sensitive information under
             the Privacy Act solely for treatment safety.
           </li>
+          <li>
+            Your cookie preference choice stored on your own browser so the
+            banner remembers your selection.
+          </li>
         </ul>
+      </section>
+
+      <section>
+        <h2>3. Customer accounts and booking management</h2>
+        <p>
+          You can book as a guest without creating an account, or sign in with
+          Google to view upcoming bookings, reschedule within notice limits,
+          and update your saved contact details.
+        </p>
       </section>
 
       <section>

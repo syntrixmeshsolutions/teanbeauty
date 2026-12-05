@@ -80,8 +80,8 @@ export function StepDetails({
     <form className={styles.mainCol} onSubmit={onSubmit} noValidate>
       <div className={styles.formCard}>
         <p className={styles.stepSubcopy}>
-          No account is needed to book today. A customer login option for
-          managing visits online is coming soon.
+          No account is required to book today, or sign in with Google anytime to
+          track and reschedule appointments online.
         </p>
 
         {/* Off-screen neutral honeypot (never display:none, neutral name so autofill ignores it) */}

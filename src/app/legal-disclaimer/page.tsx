@@ -24,13 +24,12 @@ export default function LegalDisclaimerPage() {
       </section>
 
       <section>
-        <h2>2. Preview phase placeholders</h2>
+        <h2>2. Pending business contact details</h2>
         <p>
-          While the site is in Phase 1 preparation, address, phone, email,
-          opening hours, treatment pricing (<code>Price TBC</code>), photography
-          slots and business registration details ({SITE_CONFIG.legal.abn}) are
-          placeholders awaiting final confirmation by{" "}
-          {SITE_CONFIG.legal.registeredBusinessName}.
+          Contact details (final street address, phone number, email address)
+          and formal registration details ({SITE_CONFIG.legal.abn}) for{" "}
+          {SITE_CONFIG.legal.registeredBusinessName} are awaiting final
+          confirmation and update.
         </p>
       </section>
 

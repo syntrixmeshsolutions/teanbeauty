@@ -1,7 +1,11 @@
 import Link from "next/link";
-import { PhotoPlaceholder } from "@/components/PhotoPlaceholder";
+import { SalonPhotoCarousel } from "@/components/SalonPhotoCarousel";
 import { SteamCurl } from "@/components/SteamCurl";
 import { SITE_CONFIG } from "@/config/site";
+import {
+  ABOUT_INTERIOR_SLIDES,
+  STUDIO_PORTRAIT_SLIDES,
+} from "@/data/salon-photos";
 import { buildPageMetadata } from "@/lib/seo";
 import styles from "./page.module.css";
 
@@ -29,22 +33,24 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <PhotoPlaceholder
-            tone="charcoal"
-            ratio="landscape"
-            label="Salon interior photo here"
-            note="Landscape · recommended 1200 × 750 px"
+          <SalonPhotoCarousel
+            slides={ABOUT_INTERIOR_SLIDES}
+            label="Tea N Beauty interior gallery"
+            ratio="fourThree"
+            surface="charcoal"
+            sizes="(min-width: 960px) 44vw, 100vw"
           />
         </div>
       </section>
 
       <section className={styles.storySection} aria-labelledby="story-heading">
         <div className={`container ${styles.storyGrid}`}>
-          <PhotoPlaceholder
-            tone="cream"
+          <SalonPhotoCarousel
+            slides={STUDIO_PORTRAIT_SLIDES}
+            label="Tea N Beauty portrait studio photos"
             ratio="portrait"
-            label="Founder / treatment room photo here"
-            note="Portrait · recommended 960 × 1200 px"
+            surface="cream"
+            sizes="(min-width: 960px) 38vw, 100vw"
           />
 
           <div className={styles.storyCopy}>
@@ -63,11 +69,12 @@ export default function AboutPage() {
               pressure to add treatments you didn&apos;t ask for.
             </p>
 
-            <aside className={styles.placeholderCard} aria-label="Salon bio placeholder">
-              <p className={styles.placeholderTitle}>Client bio placeholder</p>
+            <aside className={styles.placeholderCard} aria-label="Salon atmosphere">
+              <p className={styles.placeholderTitle}>Our studio promise</p>
               <p>
-                [Insert founder / therapist name, qualifications, and short
-                personal note about starting Tea N Beauty in Melbourne here.]
+                From warm vanity lighting and reclining chairs to a quiet cup
+                of tea when you arrive, every visit is structured around gentle
+                precision, transparent timing, and personal care.
               </p>
             </aside>
 

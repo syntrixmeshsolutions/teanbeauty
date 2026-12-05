@@ -57,7 +57,7 @@ export function CookiePreferencesPanel() {
             <h2 className={styles.title}>Analytics cookies</h2>
             <p className={styles.description}>
               Helps us see which treatment pages are most visited so we can keep
-              our service menu clear. No analytics scripts are active in Phase 1.
+              our service menu clear. No analytics scripts are currently loaded.
             </p>
           </div>
           <label className={styles.toggleLabel}>

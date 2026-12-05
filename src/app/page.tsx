@@ -1,12 +1,19 @@
-import Image from "next/image";
 import Link from "next/link";
 import { MelbourneMapCard } from "@/components/MelbourneMapCard";
 import { OpeningHoursList } from "@/components/OpeningHoursList";
 import { SalonFaqAccordion } from "@/components/SalonFaqAccordion";
+import { SalonGalleryStrip } from "@/components/SalonGalleryStrip";
+import { SalonPhotoCarousel } from "@/components/SalonPhotoCarousel";
 import { ServiceDirectory } from "@/components/ServiceDirectory";
 import { SteamCurl } from "@/components/SteamCurl";
 import { TreatmentMatcher } from "@/components/TreatmentMatcher";
 import { SITE_CONFIG } from "@/config/site";
+import {
+  ABOUT_INTERIOR_SLIDES,
+  HERO_SALON_SLIDES,
+  STUDIO_GALLERY_ALL,
+  TREATMENT_MENU_SLIDES,
+} from "@/data/salon-photos";
 import { loadBookingCatalog } from "@/lib/booking/catalog";
 import { loadPublicOpeningHours } from "@/lib/booking/hours";
 import { buildLocalBusinessJsonLd, buildPageMetadata } from "@/lib/seo";
@@ -80,17 +87,13 @@ export default async function HomePage() {
           </div>
 
           <div className={styles.heroMedia}>
-            <figure className={styles.heroPhotoFrame}>
-              <Image
-                src="/images/salon-treatment-room.jpg"
-                alt="Calm dark-toned interior of Tea N Beauty Melbourne beauty salon"
-                width={1800}
-                height={1201}
-                priority
-                sizes="(min-width: 960px) 42vw, 100vw"
-                className={styles.coverImage}
-              />
-            </figure>
+            <SalonPhotoCarousel
+              slides={HERO_SALON_SLIDES}
+              label="Tea N Beauty salon exterior photos"
+              ratio="fourThree"
+              surface="charcoal"
+              sizes="(min-width: 960px) 42vw, 100vw"
+            />
             <aside className={styles.heroSideNote} aria-label="Salon welcome note">
               <p>
                 A cup of tea is offered while you settle in before your
@@ -105,16 +108,13 @@ export default async function HomePage() {
       <section className={styles.aboutSection} aria-labelledby="about-heading">
         <div className={`container ${styles.aboutGrid}`}>
           <div className={styles.aboutMediaCol}>
-            <figure className={styles.creamPhotoFrame}>
-              <Image
-                src="/images/salon-welcome-tea.jpg"
-                alt="A freshly brewed warm cup of tea waiting for guests at Tea N Beauty"
-                width={1800}
-                height={1200}
-                sizes="(min-width: 960px) 40vw, 100vw"
-                className={`${styles.coverImage} ${styles.teaPosition}`}
-              />
-            </figure>
+            <SalonPhotoCarousel
+              slides={ABOUT_INTERIOR_SLIDES}
+              label="Inside Tea N Beauty treatment stations"
+              ratio="fourThree"
+              surface="cream"
+              sizes="(min-width: 960px) 40vw, 100vw"
+            />
           </div>
 
           <div className={styles.aboutCopyCol}>
@@ -151,16 +151,13 @@ export default async function HomePage() {
               Every appointment listed below shows the time we allow for your
               treatment and live salon pricing.
             </p>
-            <figure className={styles.servicesPhotoFrame}>
-              <Image
-                src="/images/salon-precision-brushes.jpg"
-                alt="Precision brow, lash and beauty brushes prepared at Tea N Beauty"
-                width={1800}
-                height={1200}
-                sizes="(min-width: 960px) 28vw, 100vw"
-                className={styles.coverImage}
-              />
-            </figure>
+            <SalonPhotoCarousel
+              slides={TREATMENT_MENU_SLIDES}
+              label="Tea N Beauty treatment studio views"
+              ratio="fourThree"
+              surface="cream"
+              sizes="(min-width: 960px) 28vw, 100vw"
+            />
             <div className={styles.servicesNoteBox}>
               <p>
                 Unsure whether to pick wax or thread, or natural versus classic
@@ -249,7 +246,10 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 4B. Salon FAQ & pre-visit guide */}
+      {/* 4B. Full studio swipeable photo tour */}
+      <SalonGalleryStrip photos={STUDIO_GALLERY_ALL} />
+
+      {/* 4C. Salon FAQ & pre-visit guide */}
       <SalonFaqAccordion />
 
       {/* 5. Location & opening hours */}

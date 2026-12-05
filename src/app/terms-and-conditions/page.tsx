@@ -31,9 +31,9 @@ export default function TermsAndConditionsPage() {
         <h2>2. Services, durations and pricing</h2>
         <p>
           Service descriptions, treatment options and estimated durations are
-          published as a guide. During this preview phase, treatment prices are
-          listed as <strong>Price TBC</strong> and will be confirmed prior to
-          launch.
+          published as a guide. Current treatment pricing (where shown) and
+          available appointment lengths are displayed on our Services and Book
+          pages.
         </p>
         <p>
           All salon opening hours and appointment times refer to{" "}
@@ -56,8 +56,7 @@ export default function TermsAndConditionsPage() {
       <section>
         <h2>4. Bookings and cancellations</h2>
         <p>
-          Online booking is not yet active. Once launched, appointments will be
-          subject to our{" "}
+          Online bookings, reschedules, and cancellations are subject to our{" "}
           <Link href="/refund-and-cancellation-policy">
             Refund &amp; Cancellation Policy
           </Link>

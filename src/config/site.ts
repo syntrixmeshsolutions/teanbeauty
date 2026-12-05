@@ -24,8 +24,8 @@ export const SITE_CONFIG = {
    */
   bufferMinutes: 10,
   booking: {
-    onlineEnabled: false,
-    statusLabel: "Online booking is coming soon",
+    onlineEnabled: true,
+    statusLabel: "Book online in Melbourne time",
   },
   contact: {
     phoneDisplay: "(03) 9000 0000",
@@ -42,7 +42,7 @@ export const SITE_CONFIG = {
     addressIsPlaceholder: true,
     landmarkNote: "Near tram stop — exact street address to be confirmed",
   },
-  hoursIsPlaceholder: true,
+  hoursIsPlaceholder: false,
   openingHours: [
     {
       day: "Monday",

@@ -1,0 +1,164 @@
+.root {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.frameWrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+.frameCharcoal {
+  background-color: var(--color-charcoal-deep);
+  border: 1px solid var(--border-on-charcoal-strong);
+  color: var(--color-cream);
+}
+
+.frameCream {
+  background-color: var(--color-cream-dark);
+  border: 1px solid var(--border-on-cream-strong);
+  color: var(--color-charcoal);
+}
+
+.ratioFourThree {
+  aspect-ratio: 4 / 3;
+}
+
+.ratioLandscape {
+  aspect-ratio: 16 / 10;
+}
+
+.ratioPortrait {
+  aspect-ratio: 3 / 4;
+}
+
+.track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  position: relative;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.navBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background-color: rgba(24, 23, 22, 0.72);
+  color: #faf6f0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  transition: background-color var(--duration-fast) var(--ease-subtle),
+    border-color var(--duration-fast) var(--ease-subtle);
+}
+
+.navBtn:hover {
+  background-color: var(--color-pink-deep);
+  border-color: var(--color-pink);
+}
+
+.navPrev {
+  left: 0.65rem;
+}
+
+.navNext {
+  right: 0.65rem;
+}
+
+.counterBadge {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 3;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background-color: rgba(24, 23, 22, 0.72);
+  color: #faf6f0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.controlsBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.caption {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  opacity: 0.88;
+}
+
+.dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.dotBtn {
+  width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: width var(--duration-fast) var(--ease-subtle),
+    background-color var(--duration-fast) var(--ease-subtle),
+    opacity var(--duration-fast) var(--ease-subtle);
+}
+
+.dotOnCharcoal {
+  background-color: var(--color-cream);
+  opacity: 0.35;
+}
+
+.dotOnCream {
+  background-color: var(--color-charcoal);
+  opacity: 0.28;
+}
+
+.dotActive {
+  width: 1.35rem;
+  background-color: var(--color-pink-deep);
+  opacity: 1;
+}

@@ -32,8 +32,9 @@ export default function CookiePolicyPage() {
           </li>
           <li>
             <strong>Analytics (optional):</strong> Intended to help understand
-            overall page visits and improve navigation. No analytics scripts are
-            loaded in Phase 1, and this category stays off unless you opt in.
+            overall page visits and improve navigation. No third-party analytics
+            scripts are currently active, and this category stays off unless you
+            opt in.
           </li>
           <li>
             <strong>Marketing (optional):</strong> Reserved for future

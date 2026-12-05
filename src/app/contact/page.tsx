@@ -74,8 +74,8 @@ export default async function ContactPage() {
           <div className={styles.formCol}>
             <h2 className={styles.cardHeading}>Send an enquiry</h2>
             <p>
-              Fill in your details below to prepare an enquiry note. Direct
-              email/booking submission will connect in Phase 2.
+              Fill in your details below to prepare an email enquiry, or head
+              straight to online booking if you already know your treatment.
             </p>
             <ContactForm />
           </div>

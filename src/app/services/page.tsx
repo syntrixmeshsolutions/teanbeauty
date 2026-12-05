@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { SalonPhotoCarousel } from "@/components/SalonPhotoCarousel";
 import { ServiceDirectory } from "@/components/ServiceDirectory";
 import { SteamCurl } from "@/components/SteamCurl";
 import { SITE_CONFIG } from "@/config/site";
+import { TREATMENT_MENU_SLIDES } from "@/data/salon-photos";
 import { SERVICE_CATEGORIES } from "@/data/services";
 import { loadBookingCatalog } from "@/lib/booking/catalog";
 import { buildPageMetadata } from "@/lib/seo";
@@ -75,6 +77,13 @@ export default async function ServicesPage() {
               For eyebrow shaping and facial hair removal, let us know whether
               you prefer warm wax or threading.
             </p>
+            <SalonPhotoCarousel
+              slides={TREATMENT_MENU_SLIDES}
+              label="Tea N Beauty treatment studio gallery"
+              ratio="fourThree"
+              surface="cream"
+              sizes="(min-width: 960px) 28vw, 100vw"
+            />
             <div className={styles.noteCard}>
               <h3 className={styles.noteTitle}>Sensitive skin or allergies?</h3>
               <p style={{ fontSize: "0.9375rem" }}>
